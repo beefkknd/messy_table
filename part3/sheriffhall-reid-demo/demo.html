@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheriffhall · vehicle re-identification</title>
+<meta name="description" content="Each vehicle followed through a moving camera at Sheriffhall Roundabout, with its place on a map. Part Three of the MessyTable re-identification study.">
+<link rel="stylesheet" href="demo.css?v=pub1">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Sheriffhall <span>reviewed vehicle tracks</span></h1>
+    <div id="shots" class="seg" role="group" aria-label="Shot"></div>
+    <span id="caption"></span>
+    <span class="spacer"></span>
+    <div id="toggles">
+      <label class="chip" title="Every track's whole path for the shot, faint"><input type="checkbox" data-key="all"><span>All paths</span></label>
+      <label class="chip" title="The whole path of each vehicle now on screen, faint"><input type="checkbox" data-key="full" checked><span>Full path</span></label>
+      <label class="chip" title="The pipeline's own estimate, before outliers are dropped and the path is smoothed"><input type="checkbox" data-key="raw"><span>Show raw estimate</span></label>
+      <label class="chip"><input type="checkbox" data-key="whole"><span>Whole junction</span></label>
+    </div>
+  </header>
+  <main>
+    <section id="left">
+      <div id="stage">
+        <video id="video" muted playsinline preload="auto"></video>
+        <svg id="overlay" viewBox="0 0 960 540" preserveAspectRatio="none"></svg>
+        <p id="message" hidden></p>
+      </div>
+      <p id="info"></p>
+      <div id="lanes" title="Each bar is one vehicle's time on screen. Drag to scrub."><div id="bars"></div><div id="head"></div></div>
+      <div id="transport">
+        <button id="play" type="button">Play</button>
+        <span id="clock"></span>
+        <span class="spacer"></span>
+        <div id="speed" class="seg" role="group" aria-label="Speed"><button type="button" data-rate="0.5">0.5×</button><button type="button" data-rate="1">1×</button></div>
+        <label class="chip"><input type="checkbox" id="loop" checked><span>Loop</span></label>
+      </div>
+    </section>
+    <section id="mapPanel">
+      <div id="mapBox">
+        <svg id="map">
+          <defs><radialGradient id="coneFill" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0f5b52" stop-opacity=".34"/><stop offset=".55" stop-color="#0f5b52" stop-opacity=".12"/><stop offset="1" stop-color="#0f5b52" stop-opacity="0"/></radialGradient></defs>
+          <image id="road" preserveAspectRatio="none"/>
+          <g id="mapStatic"></g>
+          <g id="mapLive"></g>
+        </svg>
+        <div id="placeBar" hidden>
+          <span id="placeNote"></span>
+          <button id="placeRemove" type="button" hidden></button>
+          <button id="placeSave" type="button" hidden title="Writes these places into the labelling tool's answers for this shot and round. Unsaved places survive scrubbing and play, but not a reload."></button>
+          <button id="placeDiscard" type="button" hidden title="Forget the unsaved places">Discard</button>
+        </div>
+        <p id="note">Map positions are estimates and still being tuned.</p>
+      </div>
+    </section>
+  </main>
+  <p id="credits"><a href="../../">MessyTable study</a> · Part Three: vehicles at Sheriffhall Roundabout. Base YOLO boxes and tracks: Claude Opus and GPT Astra. Labelling: the author, in a custom labelling tool. Lead: Claude Fable 5.2. Source video: <a href="https://www.youtube.com/watch?v=pub1UaBjRA">Truck Spotting at Sheriffhall Roundabout, Scotland</a> (YouTube).</p>
+</div>
+<script src="demo-paths.js?v=pub1"></script>
+<script src="demo-flow.js?v=pub1"></script>
+<script src="demo-places.js?v=pub1"></script>
+<script src="demo-draw.js?v=pub1"></script>
+<script src="demo.js?v=pub1"></script>
+</body>
+</html>

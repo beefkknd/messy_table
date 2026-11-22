@@ -1,0 +1,27 @@
+{
+ "schema": "sheriffhall-reviewed-snapshot-v1",
+ "saved_at": "2026-11-22T14:44:40-05:00",
+ "shots": {
+  "0053": {
+   "final_list": "data/shot-0053/reid/rounds/r13/vehicles.json",
+   "clip": "data/shot-0053/shot.mp4",
+   "source_working_round": 13,
+   "original_tracks": 50,
+   "final_tracks": 38
+  },
+  "0377": {
+   "final_list": "data/shot-0377/reid/rounds/r36/vehicles.json",
+   "clip": "data/shot-0377/shot.mp4",
+   "source_working_round": 35,
+   "original_tracks": 93,
+   "final_tracks": 57
+  },
+  "1669": {
+   "final_list": "data/shot-1669/reid/rounds/r13/vehicles.json",
+   "clip": "data/shot-1669/shot.mp4",
+   "source_working_round": 13,
+   "original_tracks": 69,
+   "final_tracks": 41
+  }
+ }
+}

@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -81 280 157.5" role="img" aria-labelledby="title desc">
+<title id="title">Sheriffhall Roundabout — reference-based road diagram</title>
+<desc id="desc">Six approaches, an oval central island, divided A720 carriageways and open lane connections following the user's red annotation. Paired entry guides show approach lanes feeding inward to clockwise circulation. Lane markings are interpreted, not surveyed. Display coordinates do not calibrate the video.</desc>
+<defs>
+<pattern id="grass" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#dbe7d5"/><path d="M3 4l2-1M14 13l2-1" stroke="#c4d4bf" stroke-width="1"/></pattern>
+<pattern id="hatch" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="17" height="17" fill="#9aa7ab"/><path d="M0 0V17" stroke="#f5f6ed" stroke-width="3"/></pattern>
+<path id="arrow" d="M-15 0H13M5-6l8 6-8 6" fill="none" stroke="#f8faf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+<clipPath id="carriageway"><path d="M 85 -70 L 260 -70
+C 330 35 423 126 504 163 C 575 189 651 157 708 108
+C 758 65 780 7 813 -70 L 916 -70
+C 890 19 878 85 902 131 C 931 174 999 194 1056 223
+C 1132 262 1204 269 1280 238 L 1660 52 L 1660 250
+L 1250 463 C 1179 505 1146 559 1147 632
+C 1142 735 1170 875 1227 977 L 1360 1170 L 1210 1170
+L 1085 989 C 1021 909 980 877 936 882
+C 862 886 791 929 746 979 L 716 1170 L 598 1170
+L 628 939 C 633 875 583 835 510 818
+C 472 807 421 799 390 803 L -140 954 L -140 732
+L 260 607 C 342 579 398 530 406 466
+C 420 376 402 302 345 250 Z M 777 306 C 858 306 933 359 971 438
+C 1000 491 1002 559 971 623 C 946 680 889 720 834 735
+C 782 751 709 735 656 708 C 609 681 583 636 564 591
+C 542 545 551 486 582 430 C 622 359 689 312 777 306 Z" clip-rule="evenodd"/></clipPath></defs>
+<rect x="-500" y="-500" width="1000" height="1000" fill="#edf2e9"/>
+<g transform="translate(-116.17999999999999 -76.96) scale(0.148)">
+<path d="M 85 -70 L 260 -70
+C 330 35 423 126 504 163 C 575 189 651 157 708 108
+C 758 65 780 7 813 -70 L 916 -70
+C 890 19 878 85 902 131 C 931 174 999 194 1056 223
+C 1132 262 1204 269 1280 238 L 1660 52 L 1660 250
+L 1250 463 C 1179 505 1146 559 1147 632
+C 1142 735 1170 875 1227 977 L 1360 1170 L 1210 1170
+L 1085 989 C 1021 909 980 877 936 882
+C 862 886 791 929 746 979 L 716 1170 L 598 1170
+L 628 939 C 633 875 583 835 510 818
+C 472 807 421 799 390 803 L -140 954 L -140 732
+L 260 607 C 342 579 398 530 406 466
+C 420 376 402 302 345 250 Z" fill="none" stroke="#c9d2c6" stroke-width="35" stroke-linejoin="round"/>
+<path d="M 85 -70 L 260 -70
+C 330 35 423 126 504 163 C 575 189 651 157 708 108
+C 758 65 780 7 813 -70 L 916 -70
+C 890 19 878 85 902 131 C 931 174 999 194 1056 223
+C 1132 262 1204 269 1280 238 L 1660 52 L 1660 250
+L 1250 463 C 1179 505 1146 559 1147 632
+C 1142 735 1170 875 1227 977 L 1360 1170 L 1210 1170
+L 1085 989 C 1021 909 980 877 936 882
+C 862 886 791 929 746 979 L 716 1170 L 598 1170
+L 628 939 C 633 875 583 835 510 818
+C 472 807 421 799 390 803 L -140 954 L -140 732
+L 260 607 C 342 579 398 530 406 466
+C 420 376 402 302 345 250 Z" fill="#9ba8ad" stroke="#6c8087" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 777 306 C 858 306 933 359 971 438
+C 1000 491 1002 559 971 623 C 946 680 889 720 834 735
+C 782 751 709 735 656 708 C 609 681 583 636 564 591
+C 542 545 551 486 582 430 C 622 359 689 312 777 306 Z" fill="url(#grass)" stroke="#d8dcd1" stroke-width="16"/>
+<path d="M 777 306 C 858 306 933 359 971 438
+C 1000 491 1002 559 971 623 C 946 680 889 720 834 735
+C 782 751 709 735 656 708 C 609 681 583 636 564 591
+C 542 545 551 486 582 430 C 622 359 689 312 777 306 Z" fill="none" stroke="#7c927e" stroke-width="3"/>
+<g clip-path="url(#carriageway)" fill="none" stroke="#f7f9f4" stroke-width="2.6" stroke-dasharray="13 17">
+<path d="M -140 780 L 232 672 Q 344 640 407 587" id="a720-west-in-1"/>
+<path d="M -140 816 L 257 700 Q 362 670 425 614" id="a720-west-in-2"/>
+<path d="M 212 652 Q 343 619 386 572" id="a720-west-in-3"/>
+<path d="M -140 913 L 373 763 Q 462 739 537 763" id="a720-west-out"/>
+<path d="M 872 227 Q 1062 322 1176 301 Q 1250 291 1326 254 L 1660 88" id="a720-east-out"/>
+<path d="M 1660 185 L 1302 368 Q 1218 407 1156 465" id="a720-east-in-1"/>
+<path d="M 1660 222 L 1326 396 Q 1235 440 1181 491" id="a720-east-in-2"/>
+<path d="M 1359 395 Q 1268 442 1203 510" id="a720-east-in-3"/>
+<path d="M 227 -70 Q 368 99 501 196 Q 570 245 648 229" id="a7-north-in-1"/>
+<path d="M 427 170 Q 516 248 617 259" id="a7-north-in-2"/>
+<path d="M 122 -70 L 372 224 Q 441 286 456 364" id="a7-north-out"/>
+<path d="M 865 -70 Q 812 57 811 116 Q 812 170 847 192" id="millerhill-centre"/>
+<path d="M 842 81 Q 829 149 878 195" id="millerhill-in"/>
+<path d="M 616 1170 L 650 952 Q 658 882 622 830" id="a7-south-in"/>
+<path d="M 690 1170 L 716 972 Q 737 906 811 870" id="a7-south-out"/>
+<path d="M 1130 694 Q 1124 851 1212 963 L 1330 1170" id="old-dalkeith-out"/>
+<path d="M 1241 1170 L 1101 970 Q 1022 880 975 856" id="old-dalkeith-in-1"/>
+<path d="M 1161 994 Q 1099 908 1015 855" id="old-dalkeith-in-2"/>
+<path d="M 565 229 C 615 239 650 219 690 213 C 748 196 805 191 878 202 C 950 224 994 256 1049 274" id="northwest-outer"/>
+<path d="M 547 251 C 600 251 637 260 678 248 C 700 238 726 238 753 242" id="northwest-middle"/>
+<path d="M 508 269 C 563 271 604 279 638 288" id="northwest-inner"/>
+<path d="M 830 160 C 851 179 863 211 871 243 C 878 256 879 260 890 272" id="millerhill-entry-inner"/>
+<path d="M 864 141 C 872 180 880 211 908 229 C 939 247 940 267 972 276" id="millerhill-entry-outer"/>
+<path d="M 387 559 C 425 537 450 486 461 450 C 465 432 470 421 477 411" id="west-entry-outer"/>
+<path d="M 416 569 C 447 529 469 508 478 489 C 487 461 498 446 507 428" id="west-entry-middle"/>
+<path d="M 399 628 C 430 586 466 570 482 537 C 500 507 522 477 534 446" id="west-entry-inner-one"/>
+<path d="M 429 625 C 461 589 491 548 510 526 C 528 508 541 498 551 484" id="west-entry-inner-two"/>
+<path d="M 1211 383 C 1174 402 1145 405 1131 428 C 1094 483 1066 522 1045 540 C 1013 587 988 618 965 665" id="east-entry-inner-one"/>
+<path d="M 1199 419 C 1174 457 1138 468 1120 499 C 1096 527 1065 541 1045 577 C 1019 620 999 661 980 700" id="east-entry-inner-two"/>
+<path d="M 1205 448 C 1184 475 1160 491 1142 517 C 1120 549 1098 582 1076 603 C 1024 646 1034 665 1005 716" id="east-entry-middle"/>
+<path d="M 1221 475 C 1199 486 1179 517 1161 539 C 1131 578 1110 623 1081 656 L 1051 687" id="east-entry-outer"/>
+<path d="M 1018 813 C 978 793 948 804 896 783" id="south-through-inner"/>
+<path d="M 1010 831 C 951 817 901 826 862 819 C 814 811 787 815 758 822" id="south-through-middle"/>
+<path d="M 985 847 C 936 841 910 853 852 852 L 725 851 C 681 852 649 838 618 822 C 590 807 562 800 540 797" id="south-through-outer"/>
+<path d="M 676 1000 C 680 951 673 912 654 883 C 642 856 622 813 610 785 L 579 730" id="south-entry-inner"/>
+<path d="M 693 885 C 681 838 666 801 646 770" id="south-entry-outer"/>
+<path d="M 638 288 C 748 245 839 253 925 316 C 989 363 1027 421 1038 490" id="circulating-north-inner"/>
+<path d="M 753 242 C 862 241 957 290 1020 351 C 1067 389 1090 437 1115 471" id="circulating-north-middle"/>
+<path d="M 965 665 C 930 727 865 775 790 773 C 704 779 629 735 584 677" id="circulating-south-inner"/>
+<path d="M 980 700 C 936 760 864 807 783 802 C 704 810 627 768 579 730" id="circulating-south-middle"/>
+<path d="M 584 677 C 541 632 526 567 535 512 C 536 502 544 493 551 484" id="circulating-west-inner"/>
+<path d="M 579 730 C 532 679 499 618 490 560" id="circulating-west-middle"/>
+</g>
+<path d="M -140 838 L 310 711 Q 361 696 402 668 L 442 651 Q 402 708 349 732 L -140 868 Z" id="west-bypass-median" fill="#d8ded5" stroke="#f4f6ee" stroke-width="3"/>
+<path d="M 1660 145 L 1269 337 Q 1179 380 1105 437 L 1133 399 Q 1192 353 1253 323 L 1660 127 Z" id="east-bypass-median" fill="#d8ded5" stroke="#f4f6ee" stroke-width="3"/>
+<path d="M 360 236 Q 426 269 469 333 L 492 390 Q 451 334 409 304 Z" id="a7-north-splitter" fill="url(#hatch)" stroke="#f4f6ee" stroke-width="3"/>
+<path d="M 651 179 Q 733 136 777 72 L 765 125 Q 742 156 713 172 Z" id="millerhill-splitter" fill="url(#grass)" stroke="#f4f6ee" stroke-width="3"/>
+<path d="M 631 1170 L 673 965 Q 676 904 709 871 L 748 837 Q 692 910 684 978 L 657 1170 Z" id="a7-south-splitter" fill="#d8ded5" stroke="#f4f6ee" stroke-width="3"/>
+<path d="M 1095 780 Q 1111 876 1233 990 L 1161 923 L 1045 837 Z" id="old-dalkeith-splitter" fill="url(#hatch)" stroke="#f4f6ee" stroke-width="3"/>
+<g fill="none" stroke="#fbfcf8" stroke-width="4">
+<path d="M 431 280 L 522 360" />
+<path d="M 785 169 L 780 286" />
+<path d="M 968 452 L 1122 408" />
+<path d="M 1112 444 L 1196 532" />
+<path d="M 344 594 L 405 671" />
+<path d="M 438 654 L 567 610" />
+<path d="M 634 940 L 695 945" />
+<path d="M 756 756 L 726 874" />
+<path d="M 1044 864 L 1087 797" />
+</g><g clip-path="url(#carriageway)">
+<use href="#arrow" transform="translate(741 265) rotate(0)"/>
+<use href="#arrow" transform="translate(742 228) rotate(0)"/>
+<use href="#arrow" transform="translate(888 313) rotate(32)"/>
+<use href="#arrow" transform="translate(1033 504) rotate(90)"/>
+<use href="#arrow" transform="translate(1075 504) rotate(90)"/>
+<use href="#arrow" transform="translate(926 731) rotate(145)"/>
+<use href="#arrow" transform="translate(795 783) rotate(180)"/>
+<use href="#arrow" transform="translate(797 823) rotate(180)"/>
+<use href="#arrow" transform="translate(660 749) rotate(220)"/>
+<use href="#arrow" transform="translate(499 535) rotate(270)"/>
+<use href="#arrow" transform="translate(460 536) rotate(270)"/>
+<use href="#arrow" transform="translate(566 358) rotate(310)"/>
+<use href="#arrow" transform="translate(204 701) rotate(-17)"/>
+<use href="#arrow" transform="translate(215 734) rotate(-17)"/>
+<use href="#arrow" transform="translate(209 801) rotate(163)"/>
+<use href="#arrow" transform="translate(1376 242) rotate(-27)"/>
+<use href="#arrow" transform="translate(1400 326) rotate(153)"/>
+<use href="#arrow" transform="translate(1382 371) rotate(153)"/>
+<use href="#arrow" transform="translate(370 149) rotate(40)"/>
+<use href="#arrow" transform="translate(337 201) rotate(220)"/>
+<use href="#arrow" transform="translate(841 56) rotate(112)"/>
+<use href="#arrow" transform="translate(656 1006) rotate(-85)"/>
+<use href="#arrow" transform="translate(704 1019) rotate(97)"/>
+<use href="#arrow" transform="translate(1170 998) rotate(-127)"/>
+<use href="#arrow" transform="translate(1236 961) rotate(53)"/>
+</g></g>
+<g id="entryGuides" transform="translate(-116.17999999999999 -76.96) scale(0.148)" clip-path="url(#carriageway)" pointer-events="none">
+<path d="M 362 638 C 445 582 500 498 523 445 C 549 384 594 333 638 308" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 362 638 C 445 582 500 498 523 445 C 549 384 594 333 638 308" id="guide-west-1" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(492 508) rotate(-59)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 394 666 C 475 605 529 535 544 486 C 560 435 601 385 658 343" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 394 666 C 475 605 529 535 544 486 C 560 435 601 385 658 343" id="guide-west-2" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(522 550) rotate(-60)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1252 378 C 1170 423 1126 487 1093 530 C 1039 580 998 648 974 683 C 925 750 859 790 788 789" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 1252 378 C 1170 423 1126 487 1093 530 C 1039 580 998 648 974 683 C 925 750 859 790 788 789" id="guide-east-1" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(1060 568) rotate(128)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1274 413 C 1191 456 1153 517 1115 566 C 1067 616 1037 675 994 711 C 943 770 863 820 785 825" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 1274 413 C 1191 456 1153 517 1115 566 C 1067 616 1037 675 994 711 C 943 770 863 820 785 825" id="guide-east-2" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(1093 601) rotate(130)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 817 112 C 825 164 839 198 850 229 C 864 273 897 287 923 317 C 963 358 996 410 1017 453" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 817 112 C 825 164 839 198 850 229 C 864 273 897 287 923 317 C 963 358 996 410 1017 453" id="guide-north-1" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(902 294) rotate(46)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 848 103 C 856 158 870 203 893 231 C 931 262 954 285 981 316 C 1017 352 1044 394 1061 432" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 848 103 C 856 158 870 203 893 231 C 931 262 954 285 981 316 C 1017 352 1044 394 1061 432" id="guide-north-2" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(948 281) rotate(40)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 652 1008 C 659 950 647 896 626 850 C 602 793 570 756 548 720 C 516 665 490 611 480 554" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 652 1008 C 659 950 647 896 626 850 C 602 793 570 756 548 720 C 516 665 490 611 480 554" id="guide-south-1" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(590 789) rotate(-121)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 683 986 C 689 932 680 881 662 840 C 642 797 615 763 593 731 C 562 685 539 633 526 580" fill="none" stroke="#e6faf5" stroke-width="9" opacity=".75"/>
+<path d="M 683 986 C 689 932 680 881 662 840 C 642 797 615 763 593 731 C 562 685 539 633 526 580" id="guide-south-2" fill="none" stroke="#176d68" stroke-width="4.5" opacity=".9"/>
+<path d="M-12-7L1 0l-13 7" transform="translate(632 789) rotate(-120)" fill="none" stroke="#176d68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g font-family="system-ui, sans-serif" text-anchor="middle">
+<g id="approach-nw" transform="translate(-89 -63)"><rect x="-9.5" y="-6" width="19" height="8" rx="2" fill="#fff" stroke="#bdcdc4" stroke-width=".35"/><text y="0" font-size="5.7" font-weight="700" fill="#244f4c">A7</text><text y="8" font-size="4.6" fill="#455d5b" paint-order="stroke" stroke="#edf2e9" stroke-width="1.3">Old Dalkeith Road</text></g>
+<g id="approach-n" transform="translate(32 -67)"><rect x="-12.5" y="-6" width="25" height="8" rx="2" fill="#fff" stroke="#bdcdc4" stroke-width=".35"/><text y="0" font-size="5.7" font-weight="700" fill="#244f4c">A6106</text><text y="8" font-size="4.6" fill="#455d5b" paint-order="stroke" stroke="#edf2e9" stroke-width="1.3">Millerhill Road</text></g>
+<g id="approach-ne" transform="translate(93 -57)"><rect x="-12.5" y="-6" width="25" height="8" rx="2" fill="#fff" stroke="#bdcdc4" stroke-width=".35"/><text y="0" font-size="5.7" font-weight="700" fill="#244f4c">A720</text><text y="8" font-size="4.6" fill="#455d5b" paint-order="stroke" stroke="#edf2e9" stroke-width="1.3">City Bypass · east</text></g>
+<g id="approach-sw" transform="translate(-97 43)"><rect x="-12.5" y="-6" width="25" height="8" rx="2" fill="#fff" stroke="#bdcdc4" stroke-width=".35"/><text y="0" font-size="5.7" font-weight="700" fill="#244f4c">A720</text><text y="8" font-size="4.6" fill="#455d5b" paint-order="stroke" stroke="#edf2e9" stroke-width="1.3">City Bypass · west</text></g>
+<g id="approach-s" transform="translate(-39 64)"><rect x="-9.5" y="-6" width="19" height="8" rx="2" fill="#fff" stroke="#bdcdc4" stroke-width=".35"/><text y="0" font-size="5.7" font-weight="700" fill="#244f4c">A7</text><text y="8" font-size="4.6" fill="#455d5b" paint-order="stroke" stroke="#edf2e9" stroke-width="1.3">South</text></g>
+<g id="approach-se" transform="translate(83 61)"><rect x="-12.5" y="-6" width="25" height="8" rx="2" fill="#fff" stroke="#bdcdc4" stroke-width=".35"/><text y="0" font-size="5.7" font-weight="700" fill="#244f4c">A6106</text><text y="8" font-size="4.6" fill="#455d5b" paint-order="stroke" stroke="#edf2e9" stroke-width="1.3">Old Dalkeith Road</text></g>
+<text x="-1" y="-2" font-size="5.3" letter-spacing=".5" font-weight="650" fill="#56705b">SHERIFFHALL</text>
+<text x="-1" y="5" font-size="4.2" fill="#6f826f">ROUNDABOUT</text>
+<text x="-1" y="14" font-size="3.9" fill="#6f826f">Clockwise · connected lanes</text></g>
+<g transform="translate(126 -63)" stroke="#526c64" fill="none" stroke-width=".8"><path d="M0 13V-2M-2 2L0-2l2 4"/><text x="0" y="-6" text-anchor="middle" fill="#526c64" stroke="none" font-family="system-ui,sans-serif" font-size="5">N</text></g>
+</svg>
