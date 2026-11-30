@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheriffhall: what can happen, seen from the tripod</title>
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<header id="top">
+  <h1>Sheriffhall: what can happen</h1>
+  <p>Every possibility, worked out from the road and the tripod alone. Nothing here comes from the footage. The camera is a 2D bug that sees boxes; the 3D road explains them.</p>
+  <nav><a id="tables-link" target="_blank" rel="noopener">The tables</a></nav>
+</header>
+
+<main>
+  <section id="left">
+    <div id="pick">
+      <div class="row"><span class="lab">Your five cases</span><span id="presets" class="presets"></span></div>
+      <div class="row">
+        <span class="lab">View</span><span class="seg" id="pick-chunk"></span>
+        <span class="lab">Me</span><span class="seg" id="pick-me"></span>
+      </div>
+      <div class="row">
+        <span class="lab">My choice</span><span class="seg" id="pick-choice"></span>
+        <span class="lab">I</span><span class="seg" id="pick-motion"></span>
+      </div>
+      <div class="row tall">
+        <span class="lab">Round me</span>
+        <div id="cross" title="The four places round me. Click a place: empty, small, big."></div>
+        <div class="far">
+          <span class="lab">Far side</span><span class="seg" id="pick-far"></span>
+          <span class="seg" id="pick-far-size"></span>
+          <p id="scene-line"></p>
+        </div>
+      </div>
+    </div>
+    <div id="map-wrap"><svg id="map" role="img" aria-label="The junction from above: pick a view, a choice or a far-side path"></svg></div>
+    <div id="events"><h2>What the camera sees in this scene</h2><ol id="event-list"></ol></div>
+  </section>
+
+  <section id="right">
+    <figure id="v3d" class="view"><canvas></canvas><figcaption>From the tripod: the 3D road that explains it</figcaption></figure>
+    <div id="pair">
+      <figure id="vbox" class="view"><canvas></canvas><figcaption>What the camera has: boxes only</figcaption></figure>
+      <figure id="vplan" class="view"><canvas></canvas><figcaption>From above</figcaption></figure>
+    </div>
+    <div id="transport">
+      <button data-go="start" title="To the start (Home)">&#x23EE;</button>
+      <button data-go="prev-event" title="To the event before ( [ )">&#x25C2; event</button>
+      <button data-go="back" title="One frame back (left arrow)">&#x2212;1</button>
+      <button data-go="play" id="play" title="Play or pause (space)">Play</button>
+      <button data-go="forward" title="One frame on (right arrow)">+1</button>
+      <button data-go="next-event" title="To the next event ( ] )">event &#x25B8;</button>
+      <span id="clock"></span>
+      <label>Speed <select id="speed"><option value="0.25">&frac14;</option><option value="0.5">&frac12;</option><option value="1" selected>1</option><option value="2">2</option></select></label>
+      <label><input type="checkbox" id="loop" checked> loop</label>
+      <label title="Pause each time something happens to a box"><input type="checkbox" id="stop-at-events"> stop at each event</label>
+    </div>
+    <div id="strip"><div id="strip-names"></div><div id="strip-lanes"><div id="strip-ticks"></div><div id="strip-rows"></div><div id="playhead"></div></div>
+      <p id="strip-key"><i class="st whole"></i>its own box<i class="st part"></i>part hidden<i class="st shared"></i>shares a box, or inside one<i class="st small"></i>too small to box<i class="st hidden"></i>hidden<span> &nbsp; blank: out of the picture. A dark foot: cut by the picture edge.</span></p></div>
+    <div id="now"></div>
+  </section>
+</main>
+<div id="fail" hidden></div>
+
+<script src="data/base.js"></script>
+<script src="js/util.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/flat.js"></script>
+<script src="js/map.js"></script>
+<script src="js/strip.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/app.js"></script>
+<footer class="credit"><p>Scenarios and design: the project owner. Built with Claude (Anthropic): the scenario enumeration, this player and its review. Everything here is drawn from a model of the junction (Sheriffhall roundabout, Edinburgh) and the camera position; nothing comes from video footage. The study it serves uses <a href="https://www.youtube.com/watch?v=uarukUaBjRA" target="_blank" rel="noopener">&ldquo;Truck Spotting at Sheriffhall Roundabout, Scotland&rdquo;</a> by A&amp;F TruckSpotting (YouTube). <a href="../">Part Three</a></p></footer>
+</body>
+</html>

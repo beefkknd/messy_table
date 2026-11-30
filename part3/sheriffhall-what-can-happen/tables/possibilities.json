@@ -1,0 +1,2572 @@
+{
+ "scenes_covered": 7290,
+ "scenes_where_two_vehicles_share_ground": 0,
+ "seen_in_2d": [
+  {
+   "event": "a box appears at a picture edge",
+   "feeds": "1 a track is created",
+   "times": 6516,
+   "scenes": 3726,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it drives into the picture",
+     "times": 6021,
+     "by_chunk": {
+      "A": 1296,
+      "C": 2430
+     },
+     "example": "A.continue.through.meS.-SS-.leavesL",
+     "where": [
+      "left third, mid height, at the left edge (1296)",
+      "right third, mid height, at the right edge (3900)"
+     ],
+     "versions": [
+      "on its own, big (648)",
+      "on its own, small (648)",
+      "on its own, big (3705)",
+      "touching a box; it is the lower and the smaller of the two (840)"
+     ]
+    },
+    {
+     "explanation": "it comes out from behind a nearer vehicle",
+     "times": 420,
+     "by_chunk": {
+      "C": 420
+     },
+     "example": "C.continue.through.meS.-LLL.waitsL",
+     "where": [
+      "right third, mid height, at the right edge (420)"
+     ],
+     "versions": [
+      "on its own, big (345)",
+      "touching a box; it is the higher and the smaller of the two (75)"
+     ]
+    },
+    {
+     "explanation": "the vehicle that hid it moves off while it stands",
+     "times": 75,
+     "by_chunk": {
+      "C": 75
+     },
+     "example": "C.continue.stands.meS.SSLS.leavesS",
+     "where": [
+      "right third, mid height, at the right edge (75)"
+     ],
+     "versions": [
+      "on its own, big (60)",
+      "touching a box; it is the higher and the smaller of the two (15)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "on its own, big": 4758,
+    "touching a box; it is the lower and the smaller of the two": 840,
+    "on its own, small": 648,
+    "touching a box; it is the higher and the bigger of the two": 120,
+    "touching a box; it is the higher and the smaller of the two": 90,
+    "touching a box; it is the lower and the bigger of the two": 60
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [
+    "touching a box; it is the lower and the bigger of the two (60 of 6516)"
+   ],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box grows out from another box",
+   "feeds": "1 a track is created; 3 the same vehicle",
+   "times": 12877,
+   "scenes": 5281,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it comes out from behind a nearer vehicle",
+     "times": 8193,
+     "by_chunk": {
+      "A": 2418,
+      "C": 996,
+      "N": 1061
+     },
+     "example": "A.continue.through.meS.-LLS.leavesS",
+     "where": [
+      "middle, mid height (3126)",
+      "middle, mid height (783)",
+      "right third, mid height (1170)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (5385)",
+      "touching a box; it is the lower and the smaller of the two (70)",
+      "touching a box; it is the higher and the smaller of the two (1179)",
+      "touching a box; it is the higher and the smaller of the two (1557)"
+     ]
+    },
+    {
+     "explanation": "it comes near enough to be boxed",
+     "times": 3935,
+     "by_chunk": {
+      "A": 2600,
+      "C": 183,
+      "N": 30
+     },
+     "example": "A.continue.through.meS.-SS-.leavesL",
+     "where": [
+      "middle, mid height (3696)",
+      "middle, mid height (204)",
+      "right third, mid height (30)"
+     ],
+     "versions": [
+      "touching a box; it is the lower and the smaller of the two (2092)",
+      "touching a box; it is the higher and the smaller of the two (1529)",
+      "touching a box; it is the higher and the smaller of the two (204)",
+      "touching a box; it is the higher and the smaller of the two (30)"
+     ]
+    },
+    {
+     "explanation": "the vehicle that hid it moves off while it stands",
+     "times": 749,
+     "by_chunk": {
+      "A": 302,
+      "C": 108,
+      "N": 21
+     },
+     "example": "A.continue.stands.meS.--SS.waitsL",
+     "where": [
+      "middle, mid height (404)",
+      "middle, mid height (108)",
+      "middle, mid height (21)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (404)",
+      "touching a box; it is the lower and the bigger of the two (94)",
+      "touching a box; it is the higher and the smaller of the two (108)",
+      "touching a box; it is the higher and the smaller of the two (21)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 10417,
+    "touching a box; it is the lower and the smaller of the two": 2228,
+    "touching a box; it is the higher and the bigger of the two": 136,
+    "touching a box; it is the lower and the bigger of the two": 96
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [
+    "touching a box; it is the lower and the bigger of the two (96 of 12877)"
+   ],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box appears in mid-picture on its own",
+   "feeds": "1 a track is created",
+   "times": 2251,
+   "scenes": 1882,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it comes out from behind a nearer vehicle",
+     "times": 1468,
+     "by_chunk": {
+      "A": 506,
+      "C": 430,
+      "N": 333
+     },
+     "example": "A.continue.through.meS.LLSS.leavesL",
+     "where": [
+      "left third, mid height (450)",
+      "middle, mid height (381)",
+      "middle, mid height (333)"
+     ],
+     "versions": [
+      "on its own, big (478)",
+      "on its own, small (138)",
+      "on its own, big (270)",
+      "on its own, small (249)",
+      "on its own, small (333)"
+     ]
+    },
+    {
+     "explanation": "it comes near enough to be boxed",
+     "times": 748,
+     "by_chunk": {
+      "A": 660,
+      "C": 6
+     },
+     "example": "A.continue.through.meS.----.none",
+     "where": [
+      "middle, mid height (742)",
+      "middle, mid height (6)"
+     ],
+     "versions": [
+      "on its own, small (742)",
+      "on its own, small (6)"
+     ]
+    },
+    {
+     "explanation": "the vehicle that hid it moves off while it stands",
+     "times": 35,
+     "by_chunk": {
+      "A": 2,
+      "N": 33
+     },
+     "example": "A.continue.stands.meS.-S-L.waitsL",
+     "where": [
+      "middle, mid height (2)",
+      "middle, mid height (33)"
+     ],
+     "versions": [
+      "on its own, small (2)",
+      "on its own, small (33)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "on its own, small": 1503,
+    "on its own, big": 748
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "one box becomes two",
+   "feeds": "1 a track is created; 3 the same vehicle",
+   "times": 15154,
+   "scenes": 5236,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it pulls clear of the vehicle it shared a box with",
+     "times": 15154,
+     "by_chunk": {
+      "A": 3077,
+      "C": 1169,
+      "N": 990
+     },
+     "example": "A.continue.through.meS.-SS-.leavesL",
+     "where": [
+      "middle, mid height (5979)",
+      "right third, mid height (1140)",
+      "right third, mid height (1100)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (8322)",
+      "touching a box; it is the higher and the bigger of the two (1130)",
+      "touching a box; it is the higher and the smaller of the two (1087)",
+      "touching a box; it is the higher and the bigger of the two (280)",
+      "touching a box; it is the higher and the smaller of the two (1180)",
+      "touching a box; it is the higher and the bigger of the two (160)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 10589,
+    "touching a box; it is the higher and the bigger of the two": 1570,
+    "touching a box; it is the lower and the bigger of the two": 1066,
+    "touching a box; it is the lower and the smaller of the two": 991,
+    "on its own, big": 790,
+    "on its own, small": 148
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [
+    "on its own, small (148 of 15154)"
+   ],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box comes out of a bigger box",
+   "feeds": "1 a track is created; 3 the same vehicle",
+   "times": 1830,
+   "scenes": 1290,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it pulls clear of the bigger vehicle whose box held it",
+     "times": 1830,
+     "by_chunk": {
+      "A": 1200,
+      "C": 90
+     },
+     "example": "A.continue.through.meS.SS-L.waitsL",
+     "where": [
+      "left third, mid height (960)",
+      "right third, mid height (90)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (1194)",
+      "touching a box; it is the lower and the smaller of the two (546)",
+      "touching a box; it is the higher and the smaller of the two (90)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 1284,
+    "touching a box; it is the lower and the smaller of the two": 546
+   },
+   "versions_no_scene_produces": [
+    "on its own, big",
+    "on its own, small",
+    "touching a box; it is the lower and the bigger of the two",
+    "touching a box; it is the higher and the bigger of the two"
+   ],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box leaves at a picture edge",
+   "feeds": "2 a track ends",
+   "times": 8850,
+   "scenes": 4530,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it drives out of the picture",
+     "times": 7920,
+     "by_chunk": {
+      "A": 2700,
+      "C": 810,
+      "N": 480
+     },
+     "example": "A.continue.through.meS.SS-L.waitsL",
+     "where": [
+      "right third, mid height, at the right edge (4230)",
+      "left third, mid height, at the left edge (2130)",
+      "left third, mid height, at the left edge (480)"
+     ],
+     "versions": [
+      "on its own, big (3360)",
+      "on its own, small (1260)",
+      "on its own, big (1725)",
+      "touching a box; it is the lower and the smaller of the two (405)",
+      "on its own, big (480)"
+     ]
+    },
+    {
+     "explanation": "it goes behind a nearer vehicle",
+     "times": 840,
+     "by_chunk": {
+      "A": 270,
+      "C": 210,
+      "N": 360
+     },
+     "example": "A.continue.through.meL.--LL.leavesS",
+     "where": [
+      "left third, mid height (270)",
+      "left third, mid height, at the left edge (90)",
+      "left third, mid height, at the left edge (360)"
+     ],
+     "versions": [
+      "on its own, big (270)",
+      "touching a box; it is the higher and the smaller of the two (120)",
+      "on its own, big (90)",
+      "on its own, big (360)"
+     ]
+    },
+    {
+     "explanation": "it goes too far to be boxed",
+     "times": 90,
+     "by_chunk": {
+      "C": 30,
+      "N": 60
+     },
+     "example": "C.exit.through.meS.SLS-.none",
+     "where": [
+      "left third, mid height, at the left edge (30)",
+      "left third, mid height, at the left edge (60)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (30)",
+      "on its own, big (60)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "on its own, big": 6345,
+    "on its own, small": 1260,
+    "touching a box; it is the lower and the smaller of the two": 1095,
+    "touching a box; it is the higher and the smaller of the two": 150
+   },
+   "versions_no_scene_produces": [
+    "touching a box; it is the lower and the bigger of the two",
+    "touching a box; it is the higher and the bigger of the two"
+   ],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box shrinks into another box and is gone",
+   "feeds": "2 a track ends; 3 the same vehicle",
+   "times": 11025,
+   "scenes": 5164,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it goes behind a nearer vehicle",
+     "times": 9873,
+     "by_chunk": {
+      "A": 2638,
+      "C": 1219,
+      "N": 879
+     },
+     "example": "A.continue.through.meS.SS-L.waitsL",
+     "where": [
+      "left third, mid height (3765)",
+      "middle, mid height (1306)",
+      "middle, mid height (702)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (6323)",
+      "touching a box; it is the lower and the smaller of the two (215)",
+      "touching a box; it is the higher and the smaller of the two (2041)",
+      "touching a box; it is the higher and the smaller of the two (1194)"
+     ]
+    },
+    {
+     "explanation": "a nearer vehicle comes in front of it while it stands",
+     "times": 814,
+     "by_chunk": {
+      "A": 284,
+      "C": 291,
+      "N": 63
+     },
+     "example": "A.continue.stands.meS.--SS.waitsL",
+     "where": [
+      "middle, mid height (460)",
+      "middle, mid height (114)",
+      "middle, mid height (63)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (460)",
+      "touching a box; it is the higher and the smaller of the two (285)",
+      "touching a box; it is the higher and the bigger of the two (6)",
+      "touching a box; it is the higher and the smaller of the two (63)"
+     ]
+    },
+    {
+     "explanation": "it goes too far to be boxed",
+     "times": 338,
+     "by_chunk": {
+      "A": 141,
+      "C": 168
+     },
+     "example": "A.continue.through.meS.SLL-.waitsS",
+     "where": [
+      "left third, mid height (102)",
+      "middle, mid height (117)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (141)",
+      "touching a box; it is the lower and the smaller of the two (2)",
+      "touching a box; it is the higher and the smaller of the two (195)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 10702,
+    "touching a box; it is the lower and the smaller of the two": 217,
+    "touching a box; it is the higher and the bigger of the two": 100,
+    "touching a box; it is the lower and the bigger of the two": 6
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [
+    "touching a box; it is the lower and the bigger of the two (6 of 11025)",
+    "touching a box; it is the higher and the bigger of the two (100 of 11025)"
+   ],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box vanishes in mid-picture on its own",
+   "feeds": "2 a track ends",
+   "times": 1781,
+   "scenes": 1337,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it goes too far to be boxed",
+     "times": 849,
+     "by_chunk": {
+      "A": 6,
+      "C": 486,
+      "N": 324
+     },
+     "example": "A.continue.stands.meS.--L-.leavesS",
+     "where": [
+      "left third, mid height (6)",
+      "middle, mid height (519)",
+      "middle, mid height (324)"
+     ],
+     "versions": [
+      "on its own, small (6)",
+      "on its own, small (519)",
+      "on its own, small (324)"
+     ]
+    },
+    {
+     "explanation": "it goes behind a nearer vehicle",
+     "times": 683,
+     "by_chunk": {
+      "A": 56,
+      "C": 387,
+      "N": 180
+     },
+     "example": "A.continue.through.meS.-LLS.leavesS",
+     "where": [
+      "middle, mid height (54)",
+      "middle, mid height (303)",
+      "middle, mid height (168)"
+     ],
+     "versions": [
+      "on its own, big (56)",
+      "on its own, small (288)",
+      "on its own, big (159)",
+      "on its own, small (180)"
+     ]
+    },
+    {
+     "explanation": "a nearer vehicle comes in front of it while it stands",
+     "times": 249,
+     "by_chunk": {
+      "C": 132,
+      "N": 96
+     },
+     "example": "C.exit.through.meS.S-LL.waitsS",
+     "where": [
+      "left third, mid height (72)",
+      "middle, mid height (117)"
+     ],
+     "versions": [
+      "on its own, big (78)",
+      "on its own, small (54)",
+      "on its own, small (117)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "on its own, small": 1488,
+    "on its own, big": 293
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "two boxes become one",
+   "feeds": "2 a track ends; 4 cannot be the same",
+   "times": 15770,
+   "scenes": 5208,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it closes up on a vehicle of like height and is half hidden by it",
+     "times": 15770,
+     "by_chunk": {
+      "A": 3100,
+      "C": 1098,
+      "N": 1010
+     },
+     "example": "A.continue.through.meS.-SS-.leavesL",
+     "where": [
+      "middle, mid height (6411)",
+      "middle, mid height (1104)",
+      "right third, mid height (1300)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (8562)",
+      "touching a box; it is the lower and the bigger of the two (1191)",
+      "touching a box; it is the higher and the smaller of the two (925)",
+      "on its own, big (339)",
+      "touching a box; it is the higher and the smaller of the two (1150)",
+      "touching a box; it is the higher and the bigger of the two (150)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 10637,
+    "touching a box; it is the higher and the bigger of the two": 1472,
+    "touching a box; it is the lower and the bigger of the two": 1191,
+    "touching a box; it is the lower and the smaller of the two": 1160,
+    "on its own, big": 957,
+    "on its own, small": 353
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box ends up inside a bigger box",
+   "feeds": "2 a track ends",
+   "times": 1356,
+   "scenes": 1038,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it passes in front of a much bigger vehicle, or just behind its top",
+     "times": 1356,
+     "by_chunk": {
+      "A": 948,
+      "N": 90
+     },
+     "example": "A.continue.through.meS.SS-L.waitsL",
+     "where": [
+      "middle, mid height (888)",
+      "right third, mid height (90)"
+     ],
+     "versions": [
+      "touching a box; it is the lower and the smaller of the two (810)",
+      "touching a box; it is the higher and the smaller of the two (456)",
+      "touching a box; it is the higher and the smaller of the two (90)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the lower and the smaller of the two": 810,
+    "touching a box; it is the higher and the smaller of the two": 546
+   },
+   "versions_no_scene_produces": [
+    "on its own, big",
+    "on its own, small",
+    "touching a box; it is the lower and the bigger of the two",
+    "touching a box; it is the higher and the bigger of the two"
+   ],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box loses a side in one step",
+   "feeds": "3 the same vehicle",
+   "times": 9420,
+   "scenes": 5080,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "a nearer vehicle begins to cover it",
+     "times": 9420,
+     "by_chunk": {
+      "A": 2652,
+      "C": 1739,
+      "N": 689
+     },
+     "example": "A.continue.through.meS.-SS-.leavesL",
+     "where": [
+      "middle, mid height (2855)",
+      "middle, mid height (1710)",
+      "middle, mid height (414)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (3964)",
+      "touching a box; it is the higher and the bigger of the two (1281)",
+      "touching a box; it is the higher and the smaller of the two (2026)",
+      "touching a box; it is the higher and the bigger of the two (295)",
+      "touching a box; it is the higher and the smaller of the two (633)",
+      "touching a box; it is the higher and the bigger of the two (140)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 6623,
+    "touching a box; it is the higher and the bigger of the two": 1716,
+    "on its own, big": 495,
+    "on its own, small": 327,
+    "touching a box; it is the lower and the bigger of the two": 254,
+    "touching a box; it is the lower and the smaller of the two": 5
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [
+    "touching a box; it is the lower and the smaller of the two (5 of 9420)"
+   ],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box gains a side in one step",
+   "feeds": "3 the same vehicle",
+   "times": 9389,
+   "scenes": 5005,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "the nearer vehicle that covered part of it clears",
+     "times": 9389,
+     "by_chunk": {
+      "A": 2775,
+      "C": 1304,
+      "N": 926
+     },
+     "example": "A.continue.through.meS.-SS-.leavesL",
+     "where": [
+      "middle, mid height (3749)",
+      "middle, mid height (1104)",
+      "right third, mid height (920)"
+     ],
+     "versions": [
+      "touching a box; it is the higher and the smaller of the two (2936)",
+      "touching a box; it is the higher and the bigger of the two (1786)",
+      "touching a box; it is the higher and the smaller of the two (916)",
+      "on its own, big (372)",
+      "touching a box; it is the higher and the smaller of the two (530)",
+      "touching a box; it is the higher and the bigger of the two (270)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the higher and the smaller of the two": 4382,
+    "touching a box; it is the higher and the bigger of the two": 2348,
+    "touching a box; it is the lower and the smaller of the two": 829,
+    "on its own, small": 738,
+    "on its own, big": 634,
+    "touching a box; it is the lower and the bigger of the two": 458
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box stops changing place",
+   "feeds": "3 the same vehicle",
+   "times": 5886,
+   "scenes": 2400,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it stops at a stop line or in a queue",
+     "times": 5886,
+     "by_chunk": {
+      "A": 1590,
+      "C": 810
+     },
+     "example": "A.continue.stands.meS.--SS.waitsL",
+     "where": [
+      "middle, mid height (3866)",
+      "right third, mid height (870)"
+     ],
+     "versions": [
+      "touching a box; it is the lower and the bigger of the two (1466)",
+      "touching a box; it is the higher and the smaller of the two (1288)",
+      "on its own, big (661)",
+      "touching a box; it is the lower and the bigger of the two (425)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the lower and the bigger of the two": 1891,
+    "touching a box; it is the higher and the smaller of the two": 1705,
+    "touching a box; it is the lower and the smaller of the two": 1014,
+    "on its own, big": 697,
+    "touching a box; it is the higher and the bigger of the two": 553,
+    "on its own, small": 26
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [
+    "on its own, small (26 of 5886)"
+   ],
+   "verdict": "always has a 3D explanation in the grid"
+  },
+  {
+   "event": "a box starts moving again",
+   "feeds": "3 the same vehicle",
+   "times": 10237,
+   "scenes": 4410,
+   "of_scenes": 7290,
+   "explanations": [
+    {
+     "explanation": "it is released and drives on",
+     "times": 10237,
+     "by_chunk": {
+      "A": 2268,
+      "C": 1296,
+      "N": 846
+     },
+     "example": "A.continue.through.meS.SS-L.waitsL",
+     "where": [
+      "middle, mid height (3108)",
+      "middle, mid height (1150)",
+      "right third, mid height (1905)"
+     ],
+     "versions": [
+      "touching a box; it is the lower and the bigger of the two (1518)",
+      "touching a box; it is the higher and the smaller of the two (1386)",
+      "touching a box; it is the lower and the bigger of the two (806)",
+      "on its own, big (788)",
+      "on its own, small (578)",
+      "touching a box; it is the lower and the smaller of the two (435)"
+     ]
+    }
+   ],
+   "versions_seen": {
+    "touching a box; it is the lower and the bigger of the two": 2759,
+    "touching a box; it is the higher and the smaller of the two": 2281,
+    "on its own, big": 1569,
+    "touching a box; it is the lower and the smaller of the two": 1411,
+    "on its own, small": 1392,
+    "touching a box; it is the higher and the bigger of the two": 825
+   },
+   "versions_no_scene_produces": [],
+   "versions_rare": [],
+   "verdict": "always has a 3D explanation in the grid"
+  }
+ ],
+ "not_from_3d_motion": [
+  "a part of a vehicle seen through a gap (an open deck, under a trailer) taken as a new box",
+  "one track jumping from one vehicle to another",
+  "a box drawn where there is no vehicle, or no box where a clear one stands",
+  "the picture itself moving (pan or zoom) carrying a box in or out"
+ ],
+ "rows": [
+  {
+   "decision": "1 a track is created",
+   "possibility": "already in the picture when the scene starts",
+   "chunk": "A",
+   "times": 5456,
+   "scenes": 3048,
+   "example": "A.continue.through.meS.-LLS.leavesS",
+   "seconds_into_the_scene": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "in_the_picture": [
+    "middle, mid height (4160)",
+    "left third, mid height (1296)"
+   ],
+   "what": [
+    "the far-side vehicle (1296)",
+    "the vehicle left (1080)",
+    "the vehicle ahead (1080)",
+    "me (1080)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "already in the picture when the scene starts",
+   "chunk": "C",
+   "times": 3414,
+   "scenes": 2268,
+   "example": "C.continue.through.meS.----.leavesL",
+   "seconds_into_the_scene": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "in_the_picture": [
+    "middle, mid height (1752)",
+    "right third, mid height, at the right edge (1200)",
+    "right third, mid height (420)"
+   ],
+   "what": [
+    "the far-side vehicle (1794)",
+    "the vehicle ahead (1620)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "already in the picture when the scene starts",
+   "chunk": "N",
+   "times": 4598,
+   "scenes": 1620,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (3950)",
+    "left third, mid height (324)",
+    "middle, mid height (324)"
+   ],
+   "what": [
+    "me (1110)",
+    "the vehicle left (1080)",
+    "the vehicle ahead (1080)",
+    "the far-side vehicle (648)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out from behind a nearer vehicle",
+   "chunk": "A",
+   "times": 6695,
+   "scenes": 2614,
+   "example": "A.continue.through.meS.-LLS.leavesS",
+   "seconds_into_the_scene": [
+    4.8,
+    11.5,
+    18.5
+   ],
+   "in_the_picture": [
+    "middle, mid height (3698)",
+    "left third, mid height (2997)"
+   ],
+   "what": [
+    "the vehicle right (1679)",
+    "the vehicle behind (1582)",
+    "me (1562)",
+    "the far-side vehicle (936)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out from behind a nearer vehicle",
+   "chunk": "C",
+   "times": 2301,
+   "scenes": 1563,
+   "example": "C.continue.through.meS.-LLL.waitsL",
+   "seconds_into_the_scene": [
+    1.0,
+    3.2,
+    7.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (1272)",
+    "right third, mid height (534)",
+    "right third, mid height, at the right edge (495)"
+   ],
+   "what": [
+    "the far-side vehicle (1266)",
+    "the vehicle right (810)",
+    "me (135)",
+    "the vehicle ahead (90)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out from behind a nearer vehicle",
+   "chunk": "N",
+   "times": 1944,
+   "scenes": 1160,
+   "example": "N.continue.through.meS.-SLL.leavesS",
+   "seconds_into_the_scene": [
+    0.2,
+    4.2,
+    8.2
+   ],
+   "in_the_picture": [
+    "right third, mid height (1170)",
+    "middle, mid height (774)"
+   ],
+   "what": [
+    "the vehicle behind (750)",
+    "the far-side vehicle (744)",
+    "the vehicle right (330)",
+    "me (120)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out of a bigger vehicle's box",
+   "chunk": "A",
+   "times": 1740,
+   "scenes": 1200,
+   "example": "A.continue.through.meS.SS-L.waitsL",
+   "seconds_into_the_scene": [
+    3.5,
+    10.5,
+    18.8
+   ],
+   "in_the_picture": [
+    "left third, mid height (960)",
+    "middle, mid height (420)",
+    "right third, mid height (360)"
+   ],
+   "what": [
+    "me, with right (900)",
+    "the vehicle left, with me (360)",
+    "the vehicle right, with me (270)",
+    "me, with left (210)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out of a bigger vehicle's box",
+   "chunk": "C",
+   "times": 90,
+   "scenes": 90,
+   "example": "C.continue.through.meS.-LLL.waitsL",
+   "seconds_into_the_scene": [
+    2.8,
+    2.8,
+    6.8
+   ],
+   "in_the_picture": [
+    "right third, mid height (90)"
+   ],
+   "what": [
+    "me, with right (90)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out of a shared box",
+   "chunk": "A",
+   "times": 12102,
+   "scenes": 3077,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    0.2,
+    10.8,
+    18.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (5979)",
+    "left third, mid height (5763)",
+    "left third, mid height, at the left edge (360)"
+   ],
+   "what": [
+    "me, with left (1804)",
+    "me, with ahead (1731)",
+    "the vehicle behind, with me (1393)",
+    "the vehicle right, with me (1023)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out of a shared box",
+   "chunk": "C",
+   "times": 1712,
+   "scenes": 1169,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    1.8,
+    4.2,
+    9.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (1140)",
+    "middle, mid height (383)",
+    "left third, mid height, at the left edge (150)"
+   ],
+   "what": [
+    "me, with left (720)",
+    "the vehicle right, with me (315)",
+    "the vehicle ahead, with me (250)",
+    "the vehicle right, with behind (195)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "comes out of a shared box",
+   "chunk": "N",
+   "times": 1340,
+   "scenes": 990,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    0.2,
+    3.4,
+    6.5
+   ],
+   "in_the_picture": [
+    "right third, mid height (1100)",
+    "middle, mid height (240)"
+   ],
+   "what": [
+    "me, with ahead (390)",
+    "the vehicle behind, with me (390)",
+    "the vehicle right, with me (180)",
+    "the vehicle right, with left (120)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "enters at the picture edge",
+   "chunk": "A",
+   "times": 1296,
+   "scenes": 1296,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    4.2,
+    4.5,
+    4.8
+   ],
+   "in_the_picture": [
+    "left third, mid height, at the left edge (1296)"
+   ],
+   "what": [
+    "the far-side vehicle (1296)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "enters at the picture edge",
+   "chunk": "C",
+   "times": 4725,
+   "scenes": 2430,
+   "example": "C.continue.through.meS.----.leavesL",
+   "seconds_into_the_scene": [
+    0.2,
+    0.8,
+    6.8
+   ],
+   "in_the_picture": [
+    "right third, mid height, at the right edge (3900)",
+    "right third, mid height (825)"
+   ],
+   "what": [
+    "the vehicle behind (1620)",
+    "the vehicle left (1620)",
+    "me (1215)",
+    "the vehicle right (270)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "grows big enough to be boxed",
+   "chunk": "A",
+   "times": 4443,
+   "scenes": 2620,
+   "example": "A.continue.through.meS.----.none",
+   "seconds_into_the_scene": [
+    1.5,
+    3.0,
+    13.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (4438)",
+    "left third, mid height (5)"
+   ],
+   "what": [
+    "me (1452)",
+    "the vehicle left (1104)",
+    "the vehicle ahead (1080)",
+    "the vehicle right (420)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "grows big enough to be boxed",
+   "chunk": "C",
+   "times": 210,
+   "scenes": 186,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    1.2,
+    2.5,
+    3.0
+   ],
+   "in_the_picture": [
+    "middle, mid height (210)"
+   ],
+   "what": [
+    "the far-side vehicle (210)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "1 a track is created",
+   "possibility": "grows big enough to be boxed",
+   "chunk": "N",
+   "times": 30,
+   "scenes": 30,
+   "example": "N.continue.through.meS.LSSL.leavesL",
+   "seconds_into_the_scene": [
+    2.2,
+    4.2,
+    6.2
+   ],
+   "in_the_picture": [
+    "right third, mid height (30)"
+   ],
+   "what": [
+    "the vehicle behind (30)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "goes behind a nearer vehicle",
+   "chunk": "A",
+   "times": 6964,
+   "scenes": 2705,
+   "example": "A.continue.through.meS.-LLS.leavesS",
+   "seconds_into_the_scene": [
+    3.5,
+    11.0,
+    18.2
+   ],
+   "in_the_picture": [
+    "left third, mid height (4037)",
+    "middle, mid height (2927)"
+   ],
+   "what": [
+    "me (1633)",
+    "the vehicle right (1520)",
+    "the vehicle left (1356)",
+    "the vehicle behind (1301)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "goes behind a nearer vehicle",
+   "chunk": "C",
+   "times": 2698,
+   "scenes": 1646,
+   "example": "C.continue.through.meS.-LLL.waitsL",
+   "seconds_into_the_scene": [
+    0.2,
+    2.8,
+    8.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (1609)",
+    "right third, mid height (879)",
+    "left third, mid height, at the left edge (90)"
+   ],
+   "what": [
+    "the vehicle ahead (991)",
+    "the far-side vehicle (804)",
+    "me (450)",
+    "the vehicle right (345)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "goes behind a nearer vehicle",
+   "chunk": "N",
+   "times": 1734,
+   "scenes": 993,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    0.8,
+    4.5,
+    7.5
+   ],
+   "in_the_picture": [
+    "middle, mid height (870)",
+    "right third, mid height (450)",
+    "left third, mid height, at the left edge (360)"
+   ],
+   "what": [
+    "the vehicle right (630)",
+    "the far-side vehicle (564)",
+    "the vehicle ahead (360)",
+    "me (90)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "goes inside a bigger vehicle's box",
+   "chunk": "A",
+   "times": 1266,
+   "scenes": 948,
+   "example": "A.continue.through.meS.SS-L.waitsL",
+   "seconds_into_the_scene": [
+    3.8,
+    10.0,
+    17.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (888)",
+    "right third, mid height (360)",
+    "left third, mid height (18)"
+   ],
+   "what": [
+    "me (636)",
+    "the vehicle left (360)",
+    "the vehicle right (270)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "goes inside a bigger vehicle's box",
+   "chunk": "N",
+   "times": 90,
+   "scenes": 90,
+   "example": "N.continue.through.meS.-SLL.leavesS",
+   "seconds_into_the_scene": [
+    1.0,
+    3.0,
+    5.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (90)"
+   ],
+   "what": [
+    "me (90)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "is swallowed into a shared box",
+   "chunk": "A",
+   "times": 12735,
+   "scenes": 3100,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    3.0,
+    9.8,
+    18.5
+   ],
+   "in_the_picture": [
+    "middle, mid height (6411)",
+    "left third, mid height (6324)"
+   ],
+   "what": [
+    "me (5606)",
+    "the vehicle behind (2190)",
+    "the vehicle right (1832)",
+    "the vehicle left (1650)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "is swallowed into a shared box",
+   "chunk": "C",
+   "times": 1645,
+   "scenes": 1098,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    1.5,
+    4.8,
+    8.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (1104)",
+    "right third, mid height (286)",
+    "right third, mid height, at the right edge (255)"
+   ],
+   "what": [
+    "me (709)",
+    "the vehicle ahead (369)",
+    "the vehicle right (324)",
+    "the vehicle left (234)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "is swallowed into a shared box",
+   "chunk": "N",
+   "times": 1390,
+   "scenes": 1010,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    0.2,
+    3.1,
+    6.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (1300)",
+    "middle, mid height (90)"
+   ],
+   "what": [
+    "me (670)",
+    "the vehicle right (490)",
+    "the vehicle behind (230)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "its path in the scene ends (the scene's own edge)",
+   "chunk": "A",
+   "times": 2202,
+   "scenes": 1860,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    7.2,
+    14.8,
+    18.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (1748)",
+    "left third, mid height, at the left edge (278)",
+    "left third, mid height (176)"
+   ],
+   "what": [
+    "the far-side vehicle (1508)",
+    "the vehicle left (236)",
+    "me (236)",
+    "the vehicle behind (124)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "its path in the scene ends (the scene's own edge)",
+   "chunk": "C",
+   "times": 2934,
+   "scenes": 1620,
+   "example": "C.continue.through.meS.----.leavesL",
+   "seconds_into_the_scene": [
+    5.0,
+    5.2,
+    9.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (1488)",
+    "middle, mid height (1446)"
+   ],
+   "what": [
+    "the vehicle behind (864)",
+    "the vehicle right (576)",
+    "the vehicle left (522)",
+    "me (504)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "its path in the scene ends (the scene's own edge)",
+   "chunk": "N",
+   "times": 2664,
+   "scenes": 1296,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    4.0,
+    6.0,
+    8.0
+   ],
+   "in_the_picture": [
+    "left third, mid height, at the left edge (1440)",
+    "middle, mid height (528)",
+    "left third, mid height (360)"
+   ],
+   "what": [
+    "the vehicle left (864)",
+    "the vehicle behind (864)",
+    "me (648)",
+    "the vehicle right (144)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "leaves at the picture edge",
+   "chunk": "A",
+   "times": 5310,
+   "scenes": 2700,
+   "example": "A.continue.through.meS.SS-L.waitsL",
+   "seconds_into_the_scene": [
+    13.8,
+    17.8,
+    21.8
+   ],
+   "in_the_picture": [
+    "right third, mid height, at the right edge (4230)",
+    "left third, mid height, at the left edge (960)",
+    "left third, mid height (120)"
+   ],
+   "what": [
+    "the vehicle ahead (2160)",
+    "the vehicle right (1080)",
+    "the vehicle behind (1080)",
+    "me (810)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "leaves at the picture edge",
+   "chunk": "C",
+   "times": 2130,
+   "scenes": 810,
+   "example": "C.exit.through.meS.-S--.leavesS",
+   "seconds_into_the_scene": [
+    2.8,
+    4.8,
+    7.0
+   ],
+   "in_the_picture": [
+    "left third, mid height, at the left edge (2130)"
+   ],
+   "what": [
+    "the vehicle behind (540)",
+    "the vehicle left (540)",
+    "me (495)",
+    "the vehicle ahead (330)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "leaves at the picture edge",
+   "chunk": "N",
+   "times": 480,
+   "scenes": 480,
+   "example": "N.continue.through.meS.L--L.none",
+   "seconds_into_the_scene": [
+    3.5,
+    5.5,
+    7.5
+   ],
+   "in_the_picture": [
+    "left third, mid height, at the left edge (480)"
+   ],
+   "what": [
+    "the vehicle ahead (480)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "leaves by an exit and shrinks away",
+   "chunk": "A",
+   "times": 90,
+   "scenes": 90,
+   "example": "A.exit.stands.meS.SLL-.leavesS",
+   "seconds_into_the_scene": [
+    9.5,
+    9.8,
+    9.8
+   ],
+   "in_the_picture": [
+    "left third, mid height (90)"
+   ],
+   "what": [
+    "the far-side vehicle (90)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "leaves by an exit and shrinks away",
+   "chunk": "C",
+   "times": 516,
+   "scenes": 510,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    3.0,
+    7.2,
+    7.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (486)",
+    "left third, mid height, at the left edge (30)"
+   ],
+   "what": [
+    "the far-side vehicle (486)",
+    "the vehicle ahead (30)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "leaves by an exit and shrinks away",
+   "chunk": "N",
+   "times": 324,
+   "scenes": 324,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    10.2,
+    10.2,
+    10.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (324)"
+   ],
+   "what": [
+    "the far-side vehicle (324)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "shrinks away",
+   "chunk": "A",
+   "times": 59,
+   "scenes": 57,
+   "example": "A.continue.through.meS.SLL-.waitsS",
+   "seconds_into_the_scene": [
+    6.5,
+    7.5,
+    13.5
+   ],
+   "in_the_picture": [
+    "middle, mid height (41)",
+    "left third, mid height (18)"
+   ],
+   "what": [
+    "the vehicle left (24)",
+    "the far-side vehicle (21)",
+    "the vehicle behind (14)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "shrinks away",
+   "chunk": "C",
+   "times": 228,
+   "scenes": 198,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    0.8,
+    1.5,
+    2.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (150)",
+    "right third, mid height (78)"
+   ],
+   "what": [
+    "the far-side vehicle (198)",
+    "the vehicle ahead (30)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "shrinks away",
+   "chunk": "N",
+   "times": 60,
+   "scenes": 60,
+   "example": "N.continue.through.meS.S-S-.waitsL",
+   "seconds_into_the_scene": [
+    3.8,
+    5.8,
+    7.8
+   ],
+   "in_the_picture": [
+    "left third, mid height, at the left edge (60)"
+   ],
+   "what": [
+    "the vehicle ahead (60)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "stands and is covered",
+   "chunk": "A",
+   "times": 460,
+   "scenes": 284,
+   "example": "A.continue.stands.meS.--SS.waitsL",
+   "seconds_into_the_scene": [
+    5.0,
+    6.8,
+    7.5
+   ],
+   "in_the_picture": [
+    "middle, mid height (460)"
+   ],
+   "what": [
+    "me (160)",
+    "the vehicle left (108)",
+    "the vehicle behind (72)",
+    "the vehicle ahead (66)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "stands and is covered",
+   "chunk": "C",
+   "times": 423,
+   "scenes": 381,
+   "example": "C.continue.stands.meS.LSL-.waitsS",
+   "seconds_into_the_scene": [
+    0.0,
+    1.8,
+    2.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (174)",
+    "left third, mid height (144)",
+    "right third, mid height (105)"
+   ],
+   "what": [
+    "the far-side vehicle (318)",
+    "the vehicle ahead (90)",
+    "the vehicle right (15)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "stands and is covered",
+   "chunk": "N",
+   "times": 180,
+   "scenes": 138,
+   "example": "N.continue.through.meL.-SSS.waitsL",
+   "seconds_into_the_scene": [
+    0.0,
+    2.0,
+    2.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (180)"
+   ],
+   "what": [
+    "the far-side vehicle (180)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "still in the picture when the scene stops",
+   "chunk": "A",
+   "times": 2646,
+   "scenes": 1458,
+   "example": "A.continue.through.meS.----.none",
+   "seconds_into_the_scene": [
+    14.8,
+    18.8,
+    18.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (1030)",
+    "left third, mid height, at the left edge (982)",
+    "left third, mid height (634)"
+   ],
+   "what": [
+    "me (844)",
+    "the vehicle left (844)",
+    "the vehicle behind (416)",
+    "the vehicle right (352)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "still in the picture when the scene stops",
+   "chunk": "C",
+   "times": 1878,
+   "scenes": 1458,
+   "example": "C.continue.through.meS.----.leavesL",
+   "seconds_into_the_scene": [
+    5.0,
+    9.0,
+    12.0
+   ],
+   "in_the_picture": [
+    "middle, mid height (1506)",
+    "right third, mid height (372)"
+   ],
+   "what": [
+    "the far-side vehicle (1134)",
+    "the vehicle behind (216)",
+    "the vehicle left (216)",
+    "the vehicle right (144)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "2 a track ends",
+   "possibility": "still in the picture when the scene stops",
+   "chunk": "N",
+   "times": 990,
+   "scenes": 648,
+   "example": "N.continue.through.meS.S-S-.waitsL",
+   "seconds_into_the_scene": [
+    4.0,
+    8.0,
+    8.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (456)",
+    "left third, mid height, at the left edge (360)",
+    "left third, mid height (90)"
+   ],
+   "what": [
+    "the far-side vehicle (324)",
+    "the vehicle behind (216)",
+    "the vehicle left (216)",
+    "me (162)"
+   ],
+   "lasts_seconds": null
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "hidden by a nearer vehicle and back",
+   "chunk": "A",
+   "times": 3276,
+   "scenes": 1943,
+   "example": "A.continue.through.meS.SS-L.waitsL",
+   "seconds_into_the_scene": [
+    3.5,
+    10.0,
+    16.8
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (1834)",
+    "comes back left third, mid height (1442)"
+   ],
+   "what": [
+    "the vehicle right; moved over 10 m while unseen (620)",
+    "the vehicle behind; moved over 10 m while unseen (446)",
+    "me; moved 2 to 10 m while unseen (410)",
+    "me; moved over 10 m while unseen (389)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    1.8,
+    7.8
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "hidden by a nearer vehicle and back",
+   "chunk": "C",
+   "times": 1044,
+   "scenes": 882,
+   "example": "C.continue.through.meS.LS-S.leavesL",
+   "seconds_into_the_scene": [
+    0.2,
+    1.0,
+    3.8
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (942)",
+    "comes back right third, mid height (102)"
+   ],
+   "what": [
+    "the far-side vehicle; moved over 10 m while unseen (702)",
+    "the far-side vehicle; moved 2 to 10 m while unseen (252)",
+    "the vehicle ahead; moved over 10 m while unseen (90)"
+   ],
+   "lasts_seconds": [
+    1.0,
+    2.0,
+    6.5
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "hidden by a nearer vehicle and back",
+   "chunk": "N",
+   "times": 780,
+   "scenes": 614,
+   "example": "N.continue.through.meS.LSSL.leavesL",
+   "seconds_into_the_scene": [
+    0.8,
+    4.2,
+    7.5
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (690)",
+    "comes back right third, mid height (90)"
+   ],
+   "what": [
+    "the far-side vehicle; moved over 10 m while unseen (528)",
+    "the far-side vehicle; moved 2 to 10 m while unseen (162)",
+    "the vehicle behind; moved over 10 m while unseen (90)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    1.8,
+    2.2
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "hidden while standing and back",
+   "chunk": "A",
+   "times": 326,
+   "scenes": 212,
+   "example": "A.continue.stands.meS.--SS.waitsL",
+   "seconds_into_the_scene": [
+    5.0,
+    6.8,
+    7.5
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (260)",
+    "comes back left third, mid height (66)"
+   ],
+   "what": [
+    "the vehicle left; moved under 2 m while unseen (108)",
+    "me; moved under 2 m while unseen (76)",
+    "the vehicle ahead; moved under 2 m while unseen (66)",
+    "the vehicle behind; moved under 2 m while unseen (52)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    1.2,
+    3.0
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "hidden while standing and back",
+   "chunk": "C",
+   "times": 156,
+   "scenes": 150,
+   "example": "C.exit.through.meL.-L--.waitsS",
+   "seconds_into_the_scene": [
+    0.0,
+    1.8,
+    2.0
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (156)"
+   ],
+   "what": [
+    "the far-side vehicle; moved under 2 m while unseen (84)",
+    "the far-side vehicle; moved 2 to 10 m while unseen (72)"
+   ],
+   "lasts_seconds": [
+    1.2,
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "hidden while standing and back",
+   "chunk": "N",
+   "times": 54,
+   "scenes": 54,
+   "example": "N.continue.through.meL.LLSL.waitsL",
+   "seconds_into_the_scene": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (54)"
+   ],
+   "what": [
+    "the far-side vehicle; moved under 2 m while unseen (54)"
+   ],
+   "lasts_seconds": [
+    1.8,
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "in a shared box and out again",
+   "chunk": "A",
+   "times": 5401,
+   "scenes": 2392,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    3.0,
+    9.8,
+    18.2
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (2893)",
+    "comes back left third, mid height (2208)",
+    "comes back left third, mid height, at the left edge (300)"
+   ],
+   "what": [
+    "me; moved 2 to 10 m while unseen (1827)",
+    "the vehicle behind; moved 2 to 10 m while unseen (797)",
+    "me; moved over 10 m while unseen (644)",
+    "the vehicle right; moved 2 to 10 m while unseen (574)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    0.8,
+    5.8
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "in a shared box and out again",
+   "chunk": "C",
+   "times": 732,
+   "scenes": 617,
+   "example": "C.continue.through.meS.SLLS.none",
+   "seconds_into_the_scene": [
+    1.5,
+    3.5,
+    8.0
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (363)",
+    "comes back right third, mid height (315)",
+    "comes back left third, mid height (39)"
+   ],
+   "what": [
+    "the vehicle ahead; moved 2 to 10 m while unseen (287)",
+    "me; moved 2 to 10 m while unseen (175)",
+    "the vehicle right; moved over 10 m while unseen (165)",
+    "the vehicle right; moved 2 to 10 m while unseen (99)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    0.8,
+    5.5
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "in a shared box and out again",
+   "chunk": "N",
+   "times": 610,
+   "scenes": 490,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    0.2,
+    3.1,
+    6.0
+   ],
+   "in_the_picture": [
+    "comes back right third, mid height (430)",
+    "comes back middle, mid height (180)"
+   ],
+   "what": [
+    "the vehicle right; moved 2 to 10 m while unseen (340)",
+    "the vehicle behind; moved 2 to 10 m while unseen (230)",
+    "me; moved 2 to 10 m while unseen (40)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    0.5,
+    1.2
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "inside a bigger vehicle's box and out again",
+   "chunk": "A",
+   "times": 690,
+   "scenes": 663,
+   "example": "A.continue.through.meL.-LS-.waitsL",
+   "seconds_into_the_scene": [
+    3.8,
+    13.2,
+    17.2
+   ],
+   "in_the_picture": [
+    "comes back right third, mid height (360)",
+    "comes back left third, mid height (210)",
+    "comes back middle, mid height (120)"
+   ],
+   "what": [
+    "the vehicle right; moved over 10 m while unseen (270)",
+    "the vehicle left; moved 2 to 10 m while unseen (162)",
+    "me; moved over 10 m while unseen (138)",
+    "me; moved 2 to 10 m while unseen (120)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "too small for a while and back",
+   "chunk": "A",
+   "times": 45,
+   "scenes": 45,
+   "example": "A.continue.through.meS.SLL-.waitsS",
+   "seconds_into_the_scene": [
+    6.5,
+    7.0,
+    12.5
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (40)",
+    "comes back left third, mid height (5)"
+   ],
+   "what": [
+    "the vehicle left; moved under 2 m while unseen (24)",
+    "the vehicle behind; moved under 2 m while unseen (12)",
+    "the far-side vehicle; moved 2 to 10 m while unseen (7)",
+    "the vehicle behind; moved 2 to 10 m while unseen (2)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    0.5,
+    0.8
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "too small for a while and back",
+   "chunk": "C",
+   "times": 198,
+   "scenes": 174,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    0.8,
+    1.2,
+    2.2
+   ],
+   "in_the_picture": [
+    "comes back middle, mid height (198)"
+   ],
+   "what": [
+    "the far-side vehicle; moved 2 to 10 m while unseen (108)",
+    "the far-side vehicle; moved under 2 m while unseen (90)"
+   ],
+   "lasts_seconds": [
+    0.5,
+    0.8,
+    0.8
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "unseen in more than one way and back",
+   "chunk": "A",
+   "times": 7582,
+   "scenes": 2840,
+   "example": "A.continue.through.meS.-LLS.leavesS",
+   "seconds_into_the_scene": [
+    3.0,
+    8.2,
+    16.0
+   ],
+   "in_the_picture": [
+    "comes back left third, mid height (4028)",
+    "comes back middle, mid height (3494)",
+    "comes back left third, mid height, at the left edge (60)"
+   ],
+   "what": [
+    "me; moved over 10 m while unseen (2207)",
+    "the vehicle behind; moved over 10 m while unseen (1444)",
+    "the vehicle right; moved over 10 m while unseen (893)",
+    "the vehicle left; moved over 10 m while unseen (876)"
+   ],
+   "lasts_seconds": [
+    0.8,
+    2.2,
+    8.8
+   ]
+  },
+  {
+   "decision": "3 two pieces are the same vehicle",
+   "possibility": "unseen in more than one way and back",
+   "chunk": "C",
+   "times": 158,
+   "scenes": 157,
+   "example": "C.continue.through.meS.LLSL.leavesS",
+   "seconds_into_the_scene": [
+    0.2,
+    3.5,
+    7.5
+   ],
+   "in_the_picture": [
+    "comes back right third, mid height (120)",
+    "comes back middle, mid height (38)"
+   ],
+   "what": [
+    "the vehicle right; moved over 10 m while unseen (120)",
+    "the vehicle ahead; moved over 10 m while unseen (20)",
+    "the far-side vehicle; moved over 10 m while unseen (18)"
+   ],
+   "lasts_seconds": [
+    1.5,
+    1.8,
+    6.0
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "left by an exit, cannot come back",
+   "chunk": "A",
+   "times": 6094,
+   "scenes": 1155,
+   "example": "A.continue.through.meS.LLSS.leavesL",
+   "seconds_into_the_scene": [
+    7.8,
+    13.0,
+    18.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (2759)",
+    "left third, mid height (2621)",
+    "right third, mid height (495)"
+   ],
+   "what": [
+    "far then me (2112)",
+    "far then behind (1523)",
+    "far then right (1302)",
+    "far then left (833)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    3.0,
+    10.5
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "left by an exit, cannot come back",
+   "chunk": "C",
+   "times": 1267,
+   "scenes": 609,
+   "example": "C.continue.stands.meS.SSLS.leavesS",
+   "seconds_into_the_scene": [
+    2.8,
+    4.2,
+    9.0
+   ],
+   "in_the_picture": [
+    "middle, mid height (788)",
+    "left third, mid height, at the left edge (274)",
+    "right third, mid height, at the right edge (120)"
+   ],
+   "what": [
+    "ahead then far (480)",
+    "left then far (144)",
+    "ahead then behind (120)",
+    "ahead then right (96)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    0.8,
+    3.0
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "seen at once",
+   "chunk": "A",
+   "times": 59018,
+   "scenes": 3230,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    0.0,
+    8.5,
+    18.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (32639)",
+    "left third, mid height (22013)",
+    "left third, mid height, at the left edge (3722)"
+   ],
+   "what": [
+    "ahead then me (6663)",
+    "left then me (4161)",
+    "right then me (3198)",
+    "ahead then right (3112)"
+   ],
+   "lasts_seconds": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "seen at once",
+   "chunk": "C",
+   "times": 19948,
+   "scenes": 2415,
+   "example": "C.continue.through.meS.----.leavesL",
+   "seconds_into_the_scene": [
+    0.0,
+    2.8,
+    9.0
+   ],
+   "in_the_picture": [
+    "right third, mid height, at the right edge (7864)",
+    "right third, mid height (6299)",
+    "middle, mid height (5419)"
+   ],
+   "what": [
+    "ahead then far (1571)",
+    "far then me (1429)",
+    "far then left (1092)",
+    "left then behind (1080)"
+   ],
+   "lasts_seconds": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "seen at once",
+   "chunk": "N",
+   "times": 12404,
+   "scenes": 1608,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    0.0,
+    0.8,
+    8.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (9979)",
+    "middle, mid height (2181)",
+    "left third, mid height (244)"
+   ],
+   "what": [
+    "ahead then me (1120)",
+    "left then me (1100)",
+    "left then right (990)",
+    "me then right (940)"
+   ],
+   "lasts_seconds": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "too far for the time",
+   "chunk": "A",
+   "times": 3305,
+   "scenes": 1624,
+   "example": "A.continue.through.meS.-LLS.leavesS",
+   "seconds_into_the_scene": [
+    4.2,
+    8.0,
+    17.8
+   ],
+   "in_the_picture": [
+    "left third, mid height (2347)",
+    "middle, mid height (632)",
+    "left third, mid height, at the left edge (286)"
+   ],
+   "what": [
+    "behind then me (1352)",
+    "behind then right (679)",
+    "behind then left (306)",
+    "me then far (260)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    0.8,
+    2.5
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "too far for the time",
+   "chunk": "C",
+   "times": 629,
+   "scenes": 490,
+   "example": "C.continue.through.meS.LLSL.leavesS",
+   "seconds_into_the_scene": [
+    0.2,
+    2.8,
+    9.0
+   ],
+   "in_the_picture": [
+    "middle, mid height (336)",
+    "right third, mid height, at the right edge (233)",
+    "right third, mid height (60)"
+   ],
+   "what": [
+    "far then behind (177)",
+    "ahead then far (142)",
+    "right then far (76)",
+    "right then ahead (70)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    0.8,
+    1.8
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "too far for the time",
+   "chunk": "N",
+   "times": 873,
+   "scenes": 441,
+   "example": "N.continue.through.meS.LSSL.leavesL",
+   "seconds_into_the_scene": [
+    0.5,
+    4.2,
+    7.2
+   ],
+   "in_the_picture": [
+    "right third, mid height (526)",
+    "middle, mid height (347)"
+   ],
+   "what": [
+    "far then behind (289)",
+    "far then right (102)",
+    "behind then right (100)",
+    "left then far (90)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    0.5,
+    3.2
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "would have to go the wrong way",
+   "chunk": "A",
+   "times": 12273,
+   "scenes": 2362,
+   "example": "A.continue.through.meS.-LLS.leavesS",
+   "seconds_into_the_scene": [
+    4.2,
+    11.8,
+    18.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (8556)",
+    "left third, mid height (3459)",
+    "left third, mid height, at the left edge (258)"
+   ],
+   "what": [
+    "me then far (1850)",
+    "far then me (1635)",
+    "left then far (1023)",
+    "far then behind (918)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    2.2,
+    13.5
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "would have to go the wrong way",
+   "chunk": "C",
+   "times": 2555,
+   "scenes": 1179,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    0.5,
+    2.8,
+    9.0
+   ],
+   "in_the_picture": [
+    "right third, mid height, at the right edge (1568)",
+    "right third, mid height (675)",
+    "middle, mid height (162)"
+   ],
+   "what": [
+    "ahead then behind (564)",
+    "far then right (488)",
+    "far then behind (468)",
+    "far then me (463)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    1.8,
+    8.0
+   ]
+  },
+  {
+   "decision": "4 two pieces cannot be the same",
+   "possibility": "would have to go the wrong way",
+   "chunk": "N",
+   "times": 1701,
+   "scenes": 666,
+   "example": "N.continue.through.meS.LSSL.leavesL",
+   "seconds_into_the_scene": [
+    0.8,
+    4.8,
+    8.2
+   ],
+   "in_the_picture": [
+    "middle, mid height (1402)",
+    "right third, mid height (299)"
+   ],
+   "what": [
+    "right then far (467)",
+    "me then far (376)",
+    "ahead then far (280)",
+    "behind then far (255)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    1.2,
+    4.0
+   ]
+  },
+  {
+   "decision": "4b two pieces of different vehicles that place and time do not rule out",
+   "possibility": "nothing in place or time forbids it",
+   "chunk": "A",
+   "times": 46857,
+   "scenes": 2930,
+   "example": "A.continue.through.meS.-SS-.leavesL",
+   "seconds_into_the_scene": [
+    3.2,
+    12.5,
+    18.8
+   ],
+   "in_the_picture": [
+    "middle, mid height (24104)",
+    "left third, mid height (19665)",
+    "left third, mid height, at the left edge (1781)"
+   ],
+   "what": [
+    "me then behind (5751)",
+    "me then right (5521)",
+    "right then me (5084)",
+    "left then me (4861)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    4.0,
+    14.8
+   ]
+  },
+  {
+   "decision": "4b two pieces of different vehicles that place and time do not rule out",
+   "possibility": "nothing in place or time forbids it",
+   "chunk": "C",
+   "times": 1762,
+   "scenes": 783,
+   "example": "C.continue.through.meS.-SSS.leavesS",
+   "seconds_into_the_scene": [
+    1.8,
+    4.2,
+    9.0
+   ],
+   "in_the_picture": [
+    "right third, mid height (1186)",
+    "middle, mid height (331)",
+    "right third, mid height, at the right edge (245)"
+   ],
+   "what": [
+    "ahead then me (565)",
+    "ahead then right (460)",
+    "right then me (210)",
+    "me then right (177)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    2.2,
+    8.8
+   ]
+  },
+  {
+   "decision": "4b two pieces of different vehicles that place and time do not rule out",
+   "possibility": "nothing in place or time forbids it",
+   "chunk": "N",
+   "times": 1390,
+   "scenes": 770,
+   "example": "N.continue.through.meS.--SS.leavesL",
+   "seconds_into_the_scene": [
+    1.0,
+    4.1,
+    7.2
+   ],
+   "in_the_picture": [
+    "right third, mid height (1080)",
+    "middle, mid height (310)"
+   ],
+   "what": [
+    "right then behind (530)",
+    "me then behind (460)",
+    "me then right (370)",
+    "behind then right (30)"
+   ],
+   "lasts_seconds": [
+    0.2,
+    1.5,
+    3.0
+   ]
+  }
+ ]
+}
