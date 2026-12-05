@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Port of Entry Operations</title>
+<title>Port of Entry Operations · unofficial demo</title>
 <link rel="icon" href="img/port-icon.png">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/dashboard.css">
@@ -52,9 +52,9 @@
           <h6>Controls</h6>
           <button data-item="viewctl"><b>View</b><small>3D / map · saved views · orbit / fly</small></button>
           <button data-item="timectl"><b>Time of day</b><small>Now · morning · noon · dusk · night</small></button>
-          <button data-item="trafficctl"><b>Traffic</b><small>pause · speed · volume · CBP lanes · follow</small></button>
+          <button data-item="trafficctl"><b>Traffic</b><small>pause · speed · volume · reported lanes · follow</small></button>
           <h6>Panels</h6>
-          <button data-item="left"><b>Live status</b><small>CBP border wait data</small></button>
+          <button data-item="left"><b>Live status</b><small>border wait data</small></button>
           <button data-item="places"><b>Places</b><small>landmarks near the port</small></button>
           <button data-item="labels"><b>Labels</b><small>cameras, poles, lanes · export</small></button>
           <button data-item="bottom"><b>Simulated stats</b><small>tiles and queue strip</small></button>
@@ -86,7 +86,7 @@
       <button id="play" class="icon" title="Pause / play (Space)">❚❚</button>
       <div class="seg small" id="speed"><button data-v="0.5">½×</button><button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button><button data-v="8">8×</button></div>
       <div class="seg small" id="density" title="Arrival rate"><button data-v="0.5">Light</button><button data-v="1" class="on">Normal</button><button data-v="1.7">Heavy</button></div>
-      <label class="link" title="Open as many booths as CBP reports open"><input type="checkbox" id="link-live" checked> CBP lanes</label>
+      <label class="link" title="Open as many booths as the border wait feed reports open"><input type="checkbox" id="link-live" checked> Reported lanes</label>
       <span class="sep"></span>
       <button id="follow-truck" title="Follow a truck (T)">Follow truck</button>
       <button id="follow-car">Follow car</button>

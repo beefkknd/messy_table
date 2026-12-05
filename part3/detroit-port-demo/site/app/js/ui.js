@@ -10,7 +10,7 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
   const [title, ...rest] = (site.meta.name || 'Port of entry').split(',');
   $('#site-name').textContent = title.trim();
   $('#site-sub').textContent = rest.join(',').trim() || site.meta.id;
-  document.title = `${title.trim()} · Port viewer`;
+  document.title = `${title.trim()} · Port viewer · unofficial demo`;
   $('#stub-chip').hidden = !data.stub;
   $('#credit').textContent = `Map data ${site.meta.licence || '© OpenStreetMap contributors'}${data.stub ? ' · development stub data' : ''}`;
   if (data.stub) $('#places-note').textContent = 'Stub places (made-up names, not real)';

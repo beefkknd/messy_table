@@ -6,6 +6,7 @@ import { renderPanel } from './panel.js';
 import { createInspection } from './inspect.js';
 import { createDriver } from './driver.js';
 import { footageReady, closeUp, closeUpNote, subjectFields, hasShots, clipHtml, startClips } from './footage.js';
+import { disclaimerHtml, wireDisclaimers } from './disclaimer.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -304,8 +305,10 @@ function setTheme(t) {
 }
 
 async function boot() {
+  document.querySelector('.j-bar-note')?.insertAdjacentHTML('afterend', disclaimerHtml());
+  wireDisclaimers();
   await footageReady;
-  if (hasShots()) document.querySelector('.j-foot').textContent = 'SAMPLE DATA. Invented plates, trailer number, carrier and times. Truck close-ups are real footage from another site, mirrored; site pictures are renders of the port\'s 3D model from estimated pole cameras.';
+  if (hasShots()) document.querySelector('.j-foot').textContent = 'UNOFFICIAL DEMO, not affiliated with any government agency or the bridge authority. SAMPLE DATA. Invented plates, trailer number, carrier and times. Truck close-ups are real footage from another site, mirrored; site pictures are renders of the port\'s 3D model from estimated pole cameras.';
   renderHead();
   renderSubject();
   renderTotals();

@@ -41,3 +41,17 @@
 .j-novid svg .x { stroke: #e6ecf5; stroke-width: 1.6; }
 .j-novid b { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
 .j-novid small { font-size: 10px; opacity: 0.8; }
+
+/* "Unofficial demo": a quiet chip; a click shows the statement (disclaimer.js). */
+.dsc { position: relative; display: inline-flex; }
+.dsc-chip { padding: 3px 7px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); cursor: pointer;
+  font: 500 9.5px var(--font); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.dsc-chip:hover, .dsc-chip[aria-expanded="true"] { color: var(--ink); border-color: var(--muted); }
+.dsc-pop { position: absolute; z-index: 40; right: 0; top: calc(100% + 6px); width: 300px; padding: 10px 12px; text-align: left; white-space: normal;
+  font: 400 12px/1.45 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink);
+  background: var(--sheet, #fbfcfd); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 10px 30px rgba(8, 16, 32, 0.25); }
+.dsc-pop[hidden] { display: none; }
+.i-bar .dsc { display: none; }
+.j-inspect.full .i-bar .dsc { display: inline-flex; }
+.i-bar .dsc-pop { top: auto; bottom: calc(100% + 8px); }
+@media print { .dsc { display: none; } }

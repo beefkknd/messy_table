@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createXray } from './xray.js';
+import { disclaimerHtml } from './disclaimer.js';
 
 const BASE = '../../vehicles/glb/';
 const AMBER = new THREE.Color('#e3a72b');
@@ -43,6 +44,7 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
           <button class="i-full j-btn small" type="button">Full window</button>
           <button class="i-fs j-btn small" type="button" title="Use the whole screen (Esc leaves)">Full screen</button>
           <a class="i-site j-btn small" href="index.html?panels=journal">Back to site</a>
+          ${disclaimerHtml('in-bar')}
         </div>
         <p class="i-loading">Loading the 3D model…</p>
       </div>

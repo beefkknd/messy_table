@@ -38,6 +38,11 @@ import { windowGlassExtra } from './buildings.js';
 import { createJournalMock } from './journal-mock.js';
 import { createCameras } from './cameras.js';
 import { loadPublic, createPublicMarks } from './public3d.js';
+import { disclaimerHtml, wireDisclaimers } from '../journal/disclaimer.js';
+
+// the Unofficial demo chip beside the simulated-traffic tag, there from the first paint
+document.querySelector('.topbar .chip.sim')?.insertAdjacentHTML('afterend', disclaimerHtml());
+wireDisclaimers();
 
 const KIT = ['booth-island', 'booth-cabin', 'signal-stop-go', 'barrier-gate', 'lane-signal-arrow', 'lane-signal-x', 'bollard', 'canopy-bay', 'canopy-end', 'light-mast', 'concrete-barrier', 'island-nose', 'sign-diamond', 'water-barrier', 'fence-panel', 'cone', 'flagpole'];
 const MAJOR = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link']);

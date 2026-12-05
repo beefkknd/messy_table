@@ -37,13 +37,13 @@ function hourlyChart(h, nowHour) {
 
 export function renderLive(el, state, { nowHour, linked }) {
   const c = state.crossings.get(PORT);
-  const tag = state.source === 'live' ? '<span class="chip live">Live · CBP</span>' : state.source === 'saved' ? '<span class="chip saved">Saved reading · CBP</span>' : '<span class="chip off">No data</span>';
+  const tag = state.source === 'live' ? '<span class="chip live">Live · border patrol feed</span>' : state.source === 'saved' ? '<span class="chip saved">Saved reading</span>' : '<span class="chip off">No data</span>';
   const when = state.source === 'saved' && state.fetchedAt ? `Saved ${state.fetchedAt.toLocaleString('en-US', { timeZone: 'America/Detroit', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '';
   const updated = c?.cars.updated || c?.trucks.updated;
   el.innerHTML = `<header class="grouphead"><h5>Live border status</h5>${tag}<button class="panel-x" type="button" data-close="left" aria-label="Close the live panel" title="Close">✕</button></header>
     ${!c ? `<div class="tile">${NR}</div>` : `
     <div class="tile status ${c.status && /open/i.test(c.status) ? 'ok' : 'warn'}"><h6>Port status</h6><div class="big">${show(esc(c.status))}</div>
-      <div class="sub">CBP update: <b>${updated ? esc(updated) : NR}</b>${when ? `<br>${esc(when)}` : ''}</div></div>
+      <div class="sub">Feed update: <b>${updated ? esc(updated) : NR}</b>${when ? `<br>${esc(when)}` : ''}</div></div>
     <div class="pair">${laneTile('Truck lanes', c.trucks, 15)}${laneTile('Car lanes', c.cars, 21)}</div>`}
     <div class="tile"><h6>Wait by hour today (minutes)</h6>${hourlyChart(state.hourly, nowHour)}</div>
     <div class="tile"><h6>Detroit crossings</h6><table class="cmp"><tr><th></th><th>Cars</th><th>Trucks</th></tr>
@@ -52,8 +52,8 @@ export function renderLive(el, state, { nowHour, linked }) {
         const cell = (l) => (l ? `${l.open == null ? '–' : l.open}/${l.max ?? '–'} · ${delayText(l)}` : NR);
         return `<tr class="${p === PORT ? 'me' : ''}"><td>${esc(name)}</td><td>${x ? cell(x.cars) : NR}</td><td>${x ? cell(x.trucks) : NR}</td></tr>`;
       }).join('')}</table><div class="sub">lanes open / maximum · delay</div></div>
-    <div class="note">${linked ? 'Linked: the simulation opens as many booths as CBP reports open.' : 'Simulation runs all booths open.'}</div>
-    <div class="src">Source: U.S. Customs and Border Protection, bwt.cbp.gov</div>`;
+    <div class="note">${linked ? 'Linked: the simulation opens as many booths as the feed reports open.' : 'Simulation runs all booths open.'}</div>
+    <div class="src">Source: public border wait times feed</div>`;
 }
 
 export function createSimStats(el, traffic, site) {
