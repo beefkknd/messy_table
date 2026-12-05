@@ -80,7 +80,10 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
     const jp = document.getElementById('jpanel'), right = jp && getComputedStyle(jp).display !== 'none' ? jp.getBoundingClientRect().left : innerWidth - 24; // clear of the edge tab
     const left = panelEl.getBoundingClientRect().left || 10;
     const bottom = parseFloat(getComputedStyle(panelEl).bottom) || 12;
-    const roomW = right - left - 16 - 2 * PAD - (C - 1) * GAP, roomH = innerHeight - 68 - bottom - HEAD - FOOT - (R - 1) * GAP;
+    // a wall that reaches under the corner radar stops below it
+    const radar = document.getElementById('radar')?.getBoundingClientRect();
+    const top = radar && radar.width && left < radar.right && right > radar.left ? radar.bottom + 10 : 68;
+    const roomW = right - left - 16 - 2 * PAD - (C - 1) * GAP, roomH = innerHeight - top - bottom - HEAD - FOOT - (R - 1) * GAP;
     const k = expanded ? 2 : 1;
     const wantW = Math.min(760 * k, roomW + (C - 1) * GAP) - (C - 1) * GAP, wantH = Math.min(440 * k, roomH);
     // never narrower than its head line needs (a single column of three would otherwise squeeze it)

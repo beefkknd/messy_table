@@ -43,8 +43,8 @@
 .views { left: calc(var(--inset-left) + 10px); top: calc(var(--inset-top) + 10px); }
 #app[data-left="off"] .views { top: calc(var(--inset-top) + 52px); }
 .vcard { left: calc(var(--inset-left) + 196px); top: calc(var(--inset-top) + 10px); }
-#radar { right: calc(var(--inset-right) + 12px); top: calc(var(--inset-top) + 12px); }
-#app[data-right="off"] #radar { top: calc(var(--inset-top) + 52px); }
+/* the radar always holds the top left corner; the Live panel starts below it, the View panel beside it */
+#radar { left: 12px; right: auto; bottom: auto; top: calc(var(--inset-top) + 10px); width: 150px; height: 150px; z-index: 6; }
 .keyhint, .toast { left: calc(var(--inset-left) + (100vw - var(--inset-left) - var(--inset-right)) / 2); top: calc(var(--inset-top) + 10px); }
 .traffic { left: calc(var(--inset-left) + (100vw - var(--inset-left) - var(--inset-right)) / 2); bottom: calc(var(--inset-bottom) + 10px);
   background: var(--glass); max-width: calc(100vw - var(--inset-left) - var(--inset-right) - 20px); flex-wrap: wrap; justify-content: center; }

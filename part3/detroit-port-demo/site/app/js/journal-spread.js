@@ -55,7 +55,7 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
   const byI = new Map(stops.map((s) => [s.i, s]));
   let flags = [], mode = 'list', openI = null, grow = null, pendingSince = 0, safe = null, peekI = null, stamp = 0, hotI = null;
   const pins = new Set();
-  const rest = { key: '', still: 0, moved: false };
+  const rest = { key: '', still: 0, moved: false, tries: 0, again: 0 };
   const hotLine = document.createElementNS(SVG, 'line');
   hotLine.classList.add('fl-tie');
   svg.append(hotLine);
@@ -74,12 +74,19 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     // the folded head ends at its spread bar (measured from the bar, so it holds while the fold animates)
     const bar = folded && panelEl.querySelector('.p-spreadbar')?.getBoundingClientRect();
     safe.head = p && bar ? { x0: p.left - st.left, y0: p.top - st.top, x1: p.right - st.left, y1: bar.bottom + 2 - st.top } : null;
+    // the corner radar: no flag is planted or left under it
+    const rd = vis('radar');
+    safe.radar = rd && rd.width ? { x0: rd.left - 6 - st.left, y0: rd.top - 6 - st.top, x1: rd.right + 6 - st.left, y1: rd.bottom + 6 - st.top } : null;
     return safe;
   }
-  // where the route is framed: the free part below the folded head
+  // where the route is framed: the free part beside or below the folded head
   function frameRect() {
     const s = measure();
-    return s.head ? { ...s, y0: Math.max(s.y0, s.head.y1 + 12) } : s;
+    if (!s.head) return s;
+    // the larger of: the band below the head, or the column left of the head (and of the radar above it)
+    const below = { ...s, y0: Math.max(s.y0, s.head.y1 + 12) }, beside = { ...s, x1: Math.min(s.x1, s.head.x0 - 12) };
+    const size = (r) => Math.max(0, r.x1 - r.x0) * Math.max(0, r.y1 - r.y0);
+    return size(beside) > size(below) ? beside : below;
   }
 
   const size = () => [stageEl.clientWidth, stageEl.clientHeight];
@@ -194,7 +201,7 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
       const n = Math.ceil(g.length / PER_POLE), size = Math.ceil(g.length / n);
       for (let k = 0; k < g.length; k += size) chunks.push(g.slice(k, k + size));
     }
-    const placed = s.head ? [s.head] : [];
+    const placed = [s.head, s.radar].filter(Boolean);
     const out = [];
     for (const g of chunks.sort((a, b) => b.length - a.length || a[0].i - b[0].i)) {
       const on = g.filter((p) => p.p);
@@ -373,30 +380,45 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
       hotLine.setAttribute('y2', (bl.y + (br.y - bl.y) * t).toFixed(1));
     }
     animateGrow(dt, grown_box, s);
-    // when the view comes to rest after a move, nudge any flag left hidden behind the folded head
+    // when the view comes to rest after a move, nudge any flag left hidden behind the folded head or the radar
     const key = camera.matrixWorld.elements.map((x) => x.toFixed(2)).join();
-    if (key !== rest.key) Object.assign(rest, { key, still: 0, moved: true });
+    if (key !== rest.key) Object.assign(rest, { key, still: 0, moved: true, tries: 0, again: 0 });
     else if (rest.moved && ++rest.still === 12) {
       rest.moved = false;
+      unhide(frame, W, H);
+    } else if (rest.again && performance.now() > rest.again) {
+      rest.again = 0;
       unhide(frame, W, H);
     }
   }
 
   function unhide(frame, W, H) {
-    const s = measure(), hd = s.head;
-    if (!hd || mode !== 'map') return;
+    const s = measure();
+    let moved = false;
+    if (mode !== 'map') return;
     for (const f of flags) {
       if (f.peek || f.growGoal === 0) continue;
       const qs = geometry(f, frame, W, H).quads.filter(Boolean);
       if (!qs.length) continue;
       const b = qs.map(quadBox).reduce((p, c) => ({ x0: Math.min(p.x0, c.x0), y0: Math.min(p.y0, c.y0), x1: Math.max(p.x1, c.x1), y1: Math.max(p.y1, c.y1) }));
-      if (area(b, hd) < 0.25 * (b.x1 - b.x0) * (b.y1 - b.y0)) continue;
-      const left = b.x1 - hd.x0 + 14, down = hd.y1 - b.y0 + 14;
-      const [dx, dy] = left < down && b.x0 - left > s.x0 ? [-left, 0] : [0, down];
+      const cover = (o) => o && Math.min(o.x1, b.x1) > Math.max(o.x0, b.x0) && Math.min(o.y1, b.y1) > Math.max(o.y0, b.y0);
+      // mostly under the head, or under the radar at all
+      const hd = s.head && area(b, s.head) >= 0.25 * (b.x1 - b.x0) * (b.y1 - b.y0) ? s.head : cover(s.radar) ? s.radar : null;
+      if (!hd) continue;
+      // the shortest way out that stays on the free part of the screen: left, right or down
+      const ways = [[-(b.x1 - hd.x0 + 14), 0], [hd.x1 - b.x0 + 14, 0], [0, hd.y1 - b.y0 + 14]]
+        .filter(([dx]) => b.x0 + dx >= s.x0 && b.x1 + dx <= s.x1)
+        .sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+      const [dx, dy] = ways[0] || [0, hd.y1 - b.y0 + 14];
       const fp = toScreen(f.foot, camera, W, H);
       const to = fp && onGround(fp.x + dx, fp.y + dy, W, H);
-      if (to) f.goal = to;
+      if (to) {
+        f.goal = to;
+        moved = true;
+      }
     }
+    // the board moves a little less than its foot under perspective: look again once it has settled
+    if (moved && rest.tries++ < 3) rest.again = performance.now() + 700;
   }
 
   // The grown flag unfolds (clip from the head line down) and folds back the same way; if it would run off the bottom,

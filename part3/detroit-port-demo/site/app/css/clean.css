@@ -6,16 +6,15 @@
 #app[data-viewctl="off"] #mode, #app[data-viewctl="off"] .views { display: none !important; }
 #app[data-timectl="off"] #tod-now, #app[data-timectl="off"] #tod-presets, #app[data-timectl="off"] .suntimes { display: none !important; }
 #app[data-trafficctl="off"] .traffic { display: none !important; }
-#app[data-radar="off"] #radar { display: none !important; }
-#app[data-left="off"] .views { top: calc(var(--inset-top) + 10px); }
-#app[data-right="off"] #radar { top: calc(var(--inset-top) + 12px); }
+#app[data-left="off"] .views { top: calc(var(--inset-top) + 10px); left: 174px; }
 #app[data-bottom="off"] .traffic { bottom: 12px; }
 
 .topbar { height: 48px; padding: 0 14px; display: flex; justify-content: flex-start; gap: 18px; }
 .topbar .right { margin-left: auto; position: relative; display: flex; align-items: center; gap: 10px; }
 .topbar .brand b { font-size: 14px; }
-#app { --inset-top: 48px; }
-.dash.live, .side { top: 58px; }
+#app { --inset-top: 48px; --below-radar: calc(var(--inset-top) + 170px); }
+.dash.live { top: var(--below-radar); }
+.side { top: 58px; }
 .timebar .clock { flex-direction: row; align-items: baseline; gap: 8px; }
 .timebar .clock b { font-size: 16px; }
 .timebar .clock small { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -82,3 +81,4 @@
 
 .fps-meter { position: fixed; z-index: 40; left: 50%; top: 60px; transform: translateX(-50%); padding: 3px 8px; font: 500 11px var(--mono); color: #e6ecf5;
   background: rgba(8, 13, 24, 0.75); border-radius: 2px; pointer-events: none; }
+#app[data-left="off"][data-viewctl="on"] .vcard { left: 358px; }

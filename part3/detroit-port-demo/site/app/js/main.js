@@ -414,7 +414,7 @@ async function boot() {
     publicMarks.update();
     stage.composer.render();
     mapView.draw();
-    if (mapView.t < 0.5 && root.dataset.radar === 'on' && frame++ % 2 === 0) radar.draw();
+    if (mapView.t < 0.5 && frame++ % 2 === 0) radar.draw();
     statsT += dt;
     if (statsT > 0.5) {
       statsT = 0;
