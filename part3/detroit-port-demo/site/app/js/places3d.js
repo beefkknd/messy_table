@@ -1,8 +1,9 @@
-// Everyday places in 3D: a tall pin per place with its name tag kept upright on screen. Labels share the tag layer.
+// Everyday places in 3D: a tall pin per place with its name tag as a small standing board (boards.js). Labels share the tag layer.
 import * as THREE from 'three';
 import { PLACE_COLOUR, GROUP_CODE } from './mapdraw.js';
 import { fmtDistance } from './geo.js';
 import { FlatBuilder } from './meshes.js';
+import { boardFrame, placeLabel } from './boards.js';
 
 export function createPlaces3D(scene, layer, places, stage, onPick) {
   const pins = [];
@@ -46,6 +47,7 @@ export function createPlaces3D(scene, layer, places, stage, onPick) {
     update(selectedId, visible) {
       const { camera, canvas } = stage;
       const w = canvas.clientWidth, h = canvas.clientHeight;
+      const frame = boardFrame(camera), ref = camera.position.distanceTo(stage.controls.target);
       for (const { p, stem, head } of pins) {
         const d = camera.position.distanceTo(head.position.set(p.x, 0, -p.y));
         const k = Math.max(0.5, d / 260);
@@ -58,14 +60,14 @@ export function createPlaces3D(scene, layer, places, stage, onPick) {
         v.copy(head.position).project(camera);
         const on = visible && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
         el.style.display = on ? '' : 'none';
-        if (on) el.style.transform = `translate(${((v.x + 1) / 2) * w + 12}px, ${((1 - v.y) / 2) * h - 12}px)`;
+        if (on && !placeLabel(el, head.position, frame, camera, w, h, { ref, ax: 0, ay: 0, dx: 12, dy: -12 })) el.style.display = 'none';
         el.classList.toggle('sel', p.id === selectedId);
       }
     },
   };
 }
 
-// Floating name tags for fixed points (port buildings), kept upright on screen.
+// Name tags for fixed points (port buildings, road names) as small standing boards over their point.
 export function createWorldTags(layer, items, stage, cls = '', maxDist = 1400) {
   const v = new THREE.Vector3();
   const els = items.map((it) => {
@@ -79,13 +81,14 @@ export function createWorldTags(layer, items, stage, cls = '', maxDist = 1400) {
     update() {
       const { camera, canvas } = stage;
       const w = canvas.clientWidth, h = canvas.clientHeight;
+      const frame = boardFrame(camera), ref = camera.position.distanceTo(stage.controls.target);
       items.forEach((it, i) => {
-        v.set(it.x, it.z, -it.y);
-        const d = v.distanceTo(camera.position);
-        v.project(camera);
+        const p = new THREE.Vector3(it.x, it.z, -it.y);
+        const d = p.distanceTo(camera.position);
+        v.copy(p).project(camera);
         const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && d < maxDist;
         els[i].style.display = on ? '' : 'none';
-        if (on) els[i].style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+        if (on && !placeLabel(els[i], p, frame, camera, w, h, { ref })) els[i].style.display = 'none';
       });
     },
   };

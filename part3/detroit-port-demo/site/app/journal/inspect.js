@@ -1,9 +1,10 @@
 // Inspection findings: a 3D tractor-trailer that unpacks along each part's travel, a see-through mode for the shell,
-// and numbered pins that ride with their parts. Model and travels: vehicles/glb/truck-inspection.{glb,json}.
+// an X-ray scan mode (xray.js), and numbered pins that ride with their parts. Model and travels: vehicles/glb/truck-inspection.{glb,json}.
 // Blender axes (front +x, left +y, up +z) map to three.js as (x, z, -y).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createXray } from './xray.js';
 
 const BASE = '../../vehicles/glb/';
 const AMBER = new THREE.Color('#e3a72b');
@@ -11,7 +12,7 @@ const b2t = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 // unpack order: a part starts moving at its delay (fraction of the slider) and eases over SPAN
 const DELAY = [[/roof/, 0], [/front_wall/, 0.06], [/wall_/, 0.1], [/door/, 0.14], [/cab_shell/, 0.2], [/hood/, 0.24], [/stacks/, 0.24], [/tank/, 0.3], [/wheel|spare/, 0.36]];
 const SPAN = 0.62;
-const LABEL_OFF = { 1: [46, -96], 2: [-150, -92], 3: [-58, 86], 4: [46, -128] };
+const LABEL_OFF = { 1: [46, -96], 2: [-150, -92], 3: [-58, 86], 4: [46, -128], 5: [40, -150], 6: [-300, 110] };
 
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 export function partLabel(name) {
@@ -23,21 +24,25 @@ export function partLabel(name) {
 
 export function createInspection(section, { findings, recordedBy, toolNote, findingRow, onRow }) {
   section.innerHTML = `
-    <h2 id="h-inspection">Inspection findings <small>${findings.length} findings · entered by operator · places are examples</small></h2>
+    <h2 id="h-inspection">Inspection findings <small><span class="i-count">${findings.length} findings</span> · entered by operator · places are examples</small></h2>
     <div class="i-wrap">
       <div class="i-view">
         <div class="i-canvas"></div>
         <svg class="i-leaders" aria-hidden="true"></svg>
         <div class="i-pins"></div>
         <div class="i-tip" hidden></div>
-        <p class="i-note">Generic tractor-trailer model: its box body stands in for this truck's 40 ft container. Not this vehicle's scan.</p>
+        <p class="i-note">Generic tractor with a box trailer, like this truck. Not this vehicle's scan.</p>
+        <p class="i-xstat" hidden></p>
         <div class="i-bar">
           <button class="i-play j-btn small" type="button" aria-label="Play unpack">▶ Unpack</button>
           <label class="i-slider"><span>Assembled</span><input type="range" min="0" max="1000" value="0" aria-label="Assembled to unpacked"><span>Unpacked</span></label>
           <label class="i-toggle"><input type="checkbox" class="i-ghost" checked> See-through</label>
+          <button class="i-xray j-btn small" type="button" aria-pressed="false" disabled>X-ray scan</button>
+          <button class="i-replay j-btn small" type="button" hidden>↻ Replay scan</button>
           <button class="i-reset j-btn small" type="button">Reset view</button>
           <button class="i-full j-btn small" type="button">Full window</button>
-          ${new URLSearchParams(location.search).get('from') === 'site' ? '<a class="i-site j-btn small" href="index.html?panels=journal">Back to site</a>' : ''}
+          <button class="i-fs j-btn small" type="button" title="Use the whole screen (Esc leaves)">Full screen</button>
+          <a class="i-site j-btn small" href="index.html?panels=journal">Back to site</a>
         </div>
         <p class="i-loading">Loading the 3D model…</p>
       </div>
@@ -57,7 +62,7 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 400);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 600);
   // the home view pulls back and rises as the truck unpacks, until the viewer orbits by hand
   const HOME = { pos: new THREE.Vector3(11, 11, 24.5), target: new THREE.Vector3(-6.9, 1.6, 0.6) };
   const OPEN = { pos: new THREE.Vector3(8, 23.5, 27.5), target: new THREE.Vector3(-6.6, 1.2, 1.4) };
@@ -67,10 +72,17 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
   controls.target.copy(HOME.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 6;
-  controls.maxDistance = 60;
+  controls.minDistance = 1.5;
+  controls.maxDistance = 90; // the whole truck with room around it
   controls.maxPolarAngle = 1.5;
-  controls.addEventListener('start', () => (userMoved = true));
+  controls.addEventListener('start', () => {
+    userMoved = true;
+    flight = null;
+    if (beat) {
+      beat = null;
+      xray?.release();
+    }
+  });
   scene.add(new THREE.HemisphereLight('#eef6ff', '#8a94a6', 1.6));
   const sun = new THREE.DirectionalLight('#ffffff', 2.4);
   sun.position.set(6, 18, 12);
@@ -94,7 +106,7 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
   scan.visible = false;
   scene.add(scan);
 
-  let parts = [], pins = [], ready = false;
+  let parts = [], pins = [], ready = false, xray = null, xrayWanted = false;
   const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
 
   function amberize(mat) {
@@ -156,6 +168,13 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
       }
       pins.push({ ...card, where: f.where, anchor });
     }
+    const solids = new Set(parts.flatMap((p) => p.meshes.map((m) => m.userData.solid)));
+    xray = createXray({ scene, root, parts, base: BASE, solidMaterials: solids, onPass: startBeat });
+    await xray.ready;
+    const next = Math.max(...findings.map((f) => f.id)) + 1;
+    xray.found.forEach((f, k) => pins.push({ id: next + k, xray: f, title: f.label, where: f.where, chip: f.label, tool: f.tool,
+      detail: 'Seen in the X-ray scan image; outlined for a closer look.', t: 'during the scan', anchor: f.anchor }));
+    $('.i-xray').disabled = false;
     renderPins();
     renderCards();
     ready = true;
@@ -163,18 +182,22 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
     apply();
   }
 
-  function apply() {
+  function poseParts() {
     for (const p of parts) {
       const u = ease((state.t - p.delay) / SPAN);
       if (p.hinge) p.node.rotation.y = p.baseRot + THREE.MathUtils.degToRad(p.hinge.open_deg) * u;
       else p.node.position.copy(p.base).addScaledVector(p.move, u);
       for (const m of p.meshes) {
-        const g = state.ghost && m.userData.shell;
+        const g = state.ghost && m.userData.shell && !xray?.on;
         m.material = g ? m.userData.ghost : m.userData.solid;
         m.castShadow = !g;
         if (m.userData.edges) m.userData.edges.visible = g;
       }
     }
+  }
+
+  function apply() {
+    poseParts();
     slider.value = Math.round(state.t * 1000);
     if (!userMoved) homeView();
   }
@@ -187,15 +210,16 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
 
   function renderPins() {
     pinsEl.innerHTML = pins.map((p) => `<button class="i-pin" data-id="${p.id}" type="button" aria-label="Finding ${p.id}">${p.id}</button>
-      <button class="i-chip" data-id="${p.id}" type="button"><b>${p.id}</b>${p.where}</button>`).join('');
+      <button class="i-chip${p.xray ? ' x' : ''}" data-id="${p.id}" type="button"><b>${p.id}</b>${p.chip || p.where}</button>`).join('');
     leaders.innerHTML = pins.map((p) => `<line data-id="${p.id}"></line>`).join('');
   }
 
   function renderCards() {
-    cardsEl.innerHTML = `<p class="i-cardshead">Recorded at secondary bay A <span class="j-src j-src-opr" title="Entered by operator">OPR</span></p>` + pins.map((p) => {
+    cardsEl.innerHTML = `<p class="i-cardshead"><button class="i-drawer" type="button" aria-label="Show or hide the findings">‹</button><span>Recorded at secondary bay A</span> <span class="j-src j-src-opr" title="Entered by operator">OPR</span></p>` + pins.map((p) => {
       const row = findingRow(p.id);
-      return `<article class="i-card" data-id="${p.id}" tabindex="0">
+      return `<article class="i-card${p.xray ? ' x' : ''}" data-id="${p.id}" tabindex="0"${p.xray ? ' hidden' : ''}>
         <header><span class="i-num">${p.id}</span><b>${p.title}</b><span class="j-review">Needs review</span></header>
+        ${p.xray ? '<figure class="i-inset" hidden><canvas width="480" height="270" aria-label="Close view of the shape in the X-ray scan"></canvas><figcaption>X-ray scan (sample), close view</figcaption></figure>' : ''}
         <dl>
           <div><dt>Location</dt><dd>${p.where}</dd></div>
           <div class="i-more"><dt>Finding</dt><dd>${p.detail}</dd></div>
@@ -206,6 +230,58 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
         </dl>
       </article>`;
     }).join('');
+  }
+
+  // Camera moves for the X-ray beats: ease in to frame a found shape side-on, hold, ease back out to the truck.
+  let flight = null, beat = null;
+  function flyTo({ pos, target }, dur = 1.0, done) {
+    userMoved = true;
+    flight = { p0: camera.position.clone(), t0: controls.target.clone(), pos, target, u: 0, dur, done };
+  }
+  function closePose(f) {
+    const d = Math.max(f.size.x, f.size.y) * 2.4 + 1.2, side = f.centre.z >= 0 ? 1 : -1;
+    return { pos: f.centre.clone().add(new THREE.Vector3(0, d * 0.35, side * d)), target: f.centre.clone() };
+  }
+  function startBeat(f) {
+    if (flight || beat) return;
+    beat = { f, t: 0, shot: false, back: false, home: { pos: camera.position.clone(), target: controls.target.clone() } };
+    xray.hold(3.8);
+    flyTo(closePose(f), 1.1);
+  }
+  function tickCamera(dt) {
+    if (flight) {
+      flight.u = Math.min(1, flight.u + dt / flight.dur);
+      const k = ease(flight.u);
+      camera.position.lerpVectors(flight.p0, flight.pos, k);
+      controls.target.lerpVectors(flight.t0, flight.target, k);
+      if (flight.u === 1) {
+        const done = flight.done;
+        flight = null;
+        done?.();
+      }
+    }
+    if (!beat) return;
+    beat.t += dt;
+    if (!beat.shot && beat.t > 1.4) {
+      beat.shot = true;
+      inset(beat.f);
+    }
+    if (!beat.back && beat.t > 2.7) {
+      beat.back = true;
+      flyTo(beat.home, 1.1, () => (beat = null));
+    }
+  }
+  // the framed view, kept as a small picture in the finding's card
+  function inset(f) {
+    const p = pins.find((x) => x.xray === f), img = cardsEl.querySelector(`.i-card[data-id="${p?.id}"] .i-inset`);
+    if (!img) return;
+    renderer.render(scene, camera);
+    const src = renderer.domElement, w = src.width * 0.56, h = w * 9 / 16;
+    const g = img.querySelector('canvas').getContext('2d');
+    g.fillStyle = '#0a1424';
+    g.fillRect(0, 0, 480, 270);
+    g.drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, 480, 270);
+    img.hidden = false;
   }
 
   function openCard(id) {
@@ -221,12 +297,19 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
       p.anchor.getWorldPosition(tmp).project(camera);
       const x = (tmp.x + 1) / 2 * w, y = (1 - tmp.y) / 2 * h, hide = tmp.z > 1;
       const [dx, dy] = LABEL_OFF[p.id] || [40, -80];
+      const off = hide || (p.xray && !(xray.on && p.xray.passed));
+      const quiet = !p.xray && xray?.on; // in the X-ray the earlier findings keep their pins, not their chips
       const pin = pinsEl.querySelector(`.i-pin[data-id="${p.id}"]`), chip = pinsEl.querySelector(`.i-chip[data-id="${p.id}"]`), line = leaders.querySelector(`line[data-id="${p.id}"]`);
       pin.style.transform = `translate(${x}px, ${y}px)`;
       chip.style.transform = `translate(${x + dx}px, ${y + dy}px)`;
       Object.entries({ x1: x, y1: y, x2: x + dx, y2: y + dy }).forEach(([k, v]) => line.setAttribute(k, v.toFixed(1)));
-      for (const e of [pin, chip, line]) e.style.visibility = hide ? 'hidden' : '';
-      p.screen = { x, y, dx, dy, hide };
+      pin.style.visibility = off ? 'hidden' : '';
+      if (p.xray && !off !== !!p.landed) {
+        p.landed = !off;
+        pin.classList.toggle('x-land', p.landed); // a found shape's marker drops in
+      }
+      for (const e of [chip, line]) e.style.visibility = off || quiet ? 'hidden' : '';
+      p.screen = { x, y, dx, dy, hide: off };
     }
   }
 
@@ -245,7 +328,7 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
     for (const p of pins) {
       const s = p.screen;
       if (!s || s.hide) continue;
-      const cx = s.x + s.dx, cy = s.y + s.dy, label = `${p.id}  ${p.where}`, w = g.measureText(label).width + 16;
+      const cx = s.x + s.dx, cy = s.y + s.dy, label = `${p.id}  ${p.chip || p.where}`, w = g.measureText(label).width + 16;
       g.strokeStyle = '#e3a72b';
       g.lineWidth = 1.4;
       g.beginPath();
@@ -302,7 +385,18 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
       }
       apply();
     }
-    scan.visible = ready && state.ghost && state.t < 0.08;
+    if (xrayWanted && state.t === 0) {
+      xrayWanted = false;
+      xray.start();
+      apply();
+    }
+    if (xray) {
+      const was = xray.sweeping;
+      xray.tick(dt);
+      if (xray.on) showXrayFinds(was && !xray.sweeping);
+    }
+    tickCamera(dt);
+    scan.visible = ready && state.ghost && state.t < 0.08 && !xray?.on;
     if (scan.visible) {
       state.scan = (state.scan + dt / 4.2) % 1;
       scan.position.set(-17.6 + 16 * ease(state.scan), 2.7, 0);
@@ -324,22 +418,80 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
     state.play = state.t >= 0.999 ? -1 : 1;
     $('.i-play').textContent = state.play > 0 ? '▶ Unpack' : '◀ Pack';
   };
+  // X-ray: pack first if unpacked, then sweep; the finds appear (pin, chip, card) as the gate passes them
+  const xstat = $('.i-xstat');
+  function showXrayFinds(done) {
+    let n = 0;
+    for (const p of pins) {
+      if (!p.xray) continue;
+      cardsEl.querySelector(`.i-card[data-id="${p.id}"]`).hidden = !p.xray.passed;
+      n += p.xray.passed;
+    }
+    xstat.textContent = xray.sweeping ? `X-ray scan (sample) · scanning… ${n ? `${n} shape${n > 1 ? 's' : ''} need review` : ''}`
+      : `X-ray scan (sample) · complete · ${n ? `${n} shape${n > 1 ? 's' : ''} need review` : 'no shapes marked'}`;
+    if (done) $('.i-replay').hidden = false;
+    countFindings();
+  }
+  function countFindings() {
+    const n = cardsEl.querySelectorAll('.i-card:not([hidden])').length;
+    $('.i-count').textContent = `${n} finding${n === 1 ? '' : 's'}`;
+  }
+  function setXray(on) {
+    view.classList.toggle('xray', on);
+    $('.i-xray').textContent = on ? 'Exit X-ray' : 'X-ray scan';
+    $('.i-xray').setAttribute('aria-pressed', String(on));
+    for (const el of [slider, ghostBox, $('.i-play')]) el.disabled = on;
+    xstat.hidden = !on;
+    $('.i-replay').hidden = true;
+    if (on) {
+      if (!section.classList.contains('full')) full(true);
+      xstat.textContent = 'X-ray scan (sample) · starting…';
+      state.play = state.t > 0 ? -1 : null;
+      xrayWanted = true;
+      return;
+    }
+    xrayWanted = false;
+    xray.stop();
+    for (const c of cardsEl.querySelectorAll('.i-card.x')) c.hidden = true;
+    countFindings();
+    flight = beat = null;
+    apply();
+  }
+  $('.i-xray').onclick = () => setXray(!xray.on && !xrayWanted);
+  $('.i-replay').onclick = () => {
+    $('.i-replay').hidden = true;
+    xray.start();
+  };
   ghostBox.onchange = () => {
     state.ghost = ghostBox.checked;
     view.classList.toggle('ghost', state.ghost);
     apply();
   };
   $('.i-reset').onclick = () => {
+    flight = beat = null;
     userMoved = false;
     homeView();
   };
+  // Full window: the truck edge to edge, controls floating, findings in a drawer folded to its numbers.
   const full = (on) => {
     section.classList.toggle('full', on);
+    if (!on) section.classList.remove('drawer');
     document.documentElement.classList.toggle('i-locked', on);
-    $('.i-full').textContent = on ? 'Close full window' : 'Full window';
+    $('.i-full').textContent = on ? 'Close' : 'Full window';
+    if (!on && document.fullscreenElement) document.exitFullscreen?.();
     requestAnimationFrame(resize);
   };
   $('.i-full').onclick = () => full(!section.classList.contains('full'));
+  // the browser's own full screen where allowed, the full window otherwise
+  $('.i-fs').onclick = () => {
+    if (document.fullscreenElement) return document.exitFullscreen?.();
+    full(true);
+    section.requestFullscreen?.().catch(() => {});
+  };
+  document.addEventListener('fullscreenchange', () => {
+    $('.i-fs').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen';
+    requestAnimationFrame(resize);
+  });
   window.addEventListener('keydown', (e) => e.key === 'Escape' && section.classList.contains('full') && full(false));
   section.addEventListener('click', (e) => {
     const row = e.target.closest('[data-row]');
@@ -349,8 +501,16 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
       onRow(+row.dataset.row);
       return;
     }
+    if (e.target.closest('.i-drawer')) return section.classList.toggle('drawer');
     const pin = e.target.closest('.i-pin, .i-chip, .i-card');
-    if (pin) openCard(+pin.dataset.id);
+    if (!pin) return;
+    if (section.classList.contains('full')) section.classList.add('drawer');
+    const id = +pin.dataset.id, find = pins.find((p) => p.id === id)?.xray;
+    if (find && xray.on && find.passed) {
+      if (state.open !== id) openCard(id);
+      return flyTo(closePose(find));
+    }
+    openCard(id);
   });
 
   function pick(e) {

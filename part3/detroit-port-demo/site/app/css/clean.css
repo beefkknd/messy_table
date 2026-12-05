@@ -51,3 +51,11 @@
 .dock-tab.left { left: 0; transform: translateY(-50%) rotate(180deg); border-radius: 3px 0 0 3px !important; }
 .dock-tab.right { right: 0; transform: translateY(-50%); border-radius: 3px 0 0 3px !important; }
 #app .dock-tab.left, #app .dock-tab.right, #app[data-left="off"][data-right="off"] .dock-tab.right { top: 50%; }
+
+/* Night in one click, beside the clock (always shown, also in the clean view). */
+.night-btn { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border: 1px solid var(--line); border-radius: 3px; background: transparent;
+  color: var(--muted); font: 600 10px var(--font); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.night-btn svg { width: 12px; height: 12px; fill: currentColor; }
+.night-btn:hover, .night-btn:focus-visible { border-color: var(--cyan); color: var(--ink); outline: none; }
+.night-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+#app[data-theme="night"] .night-btn.on { background: #16324f; border-color: var(--sky); color: var(--ice); }

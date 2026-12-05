@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="journal/shared.css">
 <link rel="stylesheet" href="journal/panel.css">
 <link rel="stylesheet" href="css/journal-panel.css">
+<link rel="stylesheet" href="css/cameras.css">
+<link rel="stylesheet" href="css/public.css">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/node_modules/three/build/three.module.js",
@@ -32,6 +34,7 @@
     </div>
     <div class="timebar" id="timebar">
       <div class="clock"><b id="clock">--:--</b><small id="clock-sub">local time</small></div>
+      <button id="night-btn" class="night-btn" type="button" aria-pressed="false" title="Night view (click again to go back)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.2a6 6 0 1 0 3.3 9.6A5 5 0 0 1 10.5 2.2z"/></svg><span>Night</span></button>
       <button id="tod-now" class="now on">Now</button>
       <div class="seg small" id="tod-presets"><button data-v="morning">Morning</button><button data-v="noon">Noon</button><button data-v="dusk">Dusk</button><button data-v="night">Night</button></div>
       <small class="suntimes" id="suntimes"></small>
@@ -53,6 +56,7 @@
         <button data-item="radar"><b>Radar</b><small>corner minimap</small></button>
         <h6>Journal</h6>
         <button data-item="journal"><b>Mock truck</b><small>sample visit · journal and inspection</small></button>
+        <button data-item="cams"><b>Cameras</b><small>pole cameras · sample footage</small></button>
         <h6>Screen</h6>
         <button data-act="clean"><b>Clean view / restore</b><kbd>H</kbd></button>
         <button data-act="full"><b>Full screen</b><kbd>F</kbd></button>
@@ -66,6 +70,10 @@
     <div id="viewport"></div>
     <canvas id="overlay"></canvas>
     <svg id="jm-layer" aria-hidden="false"></svg>
+    <div id="jm-cards"></div>
+    <div id="pub-layer" hidden></div>
+    <div id="cam-layer" hidden></div>
+    <aside class="cam-panel" id="cam-panel" hidden aria-label="Camera footage"></aside>
     <div id="tags"></div>
 
     <nav class="panel views" id="views"><h6>Camera</h6>

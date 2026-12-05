@@ -93,6 +93,10 @@ export function createMapView({ stage, scene, data, overlay, flatten, onBlend })
         to = spherical(camera, controls.target);
       }
     },
+    // azimuth of the map's top-down pose (the map keeps the 3D view's heading)
+    get theta() {
+      return (to || spherical(camera, controls.target)).theta;
+    },
     centreOn(x, y, radius) {
       if (!to) return;
       to.target.set(x, 0, -y);

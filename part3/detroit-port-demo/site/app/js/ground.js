@@ -13,6 +13,7 @@ export const GROUND = {
   plazaRoad: '#9a9da2',
   edge: '#f4f4f2',
   rail: '#7d766d',
+  boundary: '#1e2f5e',
 };
 
 function inBox(pts, box) {
@@ -88,5 +89,12 @@ export function buildGround(scene, site, dataBase) {
   if (plaza.idx.length) scene.add(plaza.build(flatMaterial(GROUND.plazaRoad, 7), { renderOrder: 8 }));
   scene.add(edges.build(flatMaterial(GROUND.edge, 8), { renderOrder: 9 }));
   if (rails.idx.length) scene.add(rails.build(flatMaterial(GROUND.rail, 8), { renderOrder: 9 }));
+  // the port's mapped boundary (OpenStreetMap) as a dotted line on the ground; seen from above it is the map's outline too
+  const ring = site.meta.plaza_outline?.points;
+  if (ring?.length > 2) {
+    const fence = new FlatBuilder();
+    fence.dashes([...ring, ring[0]], 2.6, 9, 7, { y: 0.05 });
+    scene.add(fence.build(flatMaterial(GROUND.boundary, 9, { emissive: GROUND.boundary, emissiveIntensity: 0.25 }), { renderOrder: 10, receiveShadow: false }));
+  }
   return { base, backdrop };
 }

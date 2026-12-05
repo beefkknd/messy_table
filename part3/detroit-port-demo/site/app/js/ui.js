@@ -62,15 +62,42 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
   setInterval(showClock, 250);
   showClock();
 
+  // Night in one click, beside the clock: on is the Night preset of the time strip, whichever set it; the next click
+  // returns to what was shown before (Now unless a time was set).
+  const nightBtn = $('#night-btn'), nightPreset = $('#tod-presets [data-v="night"]');
+  let beforeNight = null;
+  const paintNight = () => {
+    const on = nightPreset.classList.contains('on');
+    nightBtn.classList.toggle('on', on);
+    nightBtn.setAttribute('aria-pressed', String(on));
+  };
+  nightBtn.onclick = () => {
+    if (!nightPreset.classList.contains('on')) {
+      beforeNight = { live: daylight.state.live, minutes: daylight.state.goal, preset: $('#tod-presets button.on')?.dataset.v || null };
+      nightPreset.click();
+    } else if (!beforeNight || beforeNight.live) {
+      nowBtn.click();
+    } else {
+      const b = $(`#tod-presets [data-v="${beforeNight.preset}"]`);
+      if (b) b.click();
+      else {
+        daylight.setTime(beforeNight.minutes, { glide: true });
+        nightPreset.classList.remove('on');
+      }
+    }
+    paintNight();
+  };
+  $('#timebar').addEventListener('click', (e) => e.target.closest('#tod-now, #tod-presets button') && paintNight());
+
   $('#link-live').addEventListener('change', (e) => {
     state.linked = e.target.checked;
     for (const fn of linkFns) fn();
   });
   // What is shown. Every load starts clean (scene, site name, clock, simulated tag); ?panels=open or a list
-  // (live, places, labels, stats, radar, view, time, traffic, journal) opens some. H swaps clean and what was open.
+  // (live, places, labels, stats, radar, view, time, traffic, journal, cameras) opens some. H swaps clean and what was open.
   // The mock-truck journal and the places/labels panel share the right edge, so opening one closes the other.
-  const ITEMS = ['left', 'right', 'bottom', 'radar', 'viewctl', 'timectl', 'trafficctl', 'journal'];
-  const ALIAS = { live: 'left', places: 'right', labels: 'right', stats: 'bottom', sim: 'bottom', radar: 'radar', view: 'viewctl', time: 'timectl', traffic: 'trafficctl', journal: 'journal' };
+  const ITEMS = ['left', 'right', 'bottom', 'radar', 'viewctl', 'timectl', 'trafficctl', 'journal', 'cams'];
+  const ALIAS = { live: 'left', places: 'right', labels: 'right', stats: 'bottom', sim: 'bottom', radar: 'radar', view: 'viewctl', time: 'timectl', traffic: 'trafficctl', journal: 'journal', cameras: 'cams', cams: 'cams' };
   const RIVAL = { right: 'journal', journal: 'right' };
   const layoutFns = [];
   const current = () => Object.fromEntries(ITEMS.map((k) => [k, root.dataset[k] === 'on']));
@@ -92,6 +119,7 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
   function relayout() {
     layoutFns.forEach((fn) => fn());
     paintMenu();
+    requestAnimationFrame(placeMenu);
   }
   function applyLayout(st) {
     for (const k of ITEMS) root.dataset[k] = st[k] ? 'on' : 'off';
@@ -122,10 +150,35 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
       b.classList.toggle('on', on);
     }
   }
+  // The menu drops below the button, beside (to the left of) whatever stands on the right under it: the journal, the
+  // places / labels panel, the radar or the edge tab, so the menu and what it opened are both fully visible.
+  const RIGHT_SIDE = ['#jpanel', '#side', '#radar', '.dock-tab.right'];
+  const leftLimit = () => Math.max(0, ...['#live', '.views'].map((sel) => document.querySelector(sel)).filter((el) => el && getComputedStyle(el).display !== 'none').map((el) => el.getBoundingClientRect().right + 10));
+  function placeMenu() {
+    if (menu.hidden) return;
+    menu.style.right = '0px';
+    const right0 = menu.getBoundingClientRect().right;
+    // step left past each thing it covers (the radar can sit just left of the places panel)
+    for (let k = 0; k < RIGHT_SIDE.length; k++) {
+      const m = menu.getBoundingClientRect();
+      let left = Infinity;
+      for (const sel of RIGHT_SIDE) {
+        const el = document.querySelector(sel);
+        if (!el || getComputedStyle(el).display === 'none') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width && r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top) left = Math.min(left, r.left);
+      }
+      if (left === Infinity) break;
+      // on a crowded narrow screen, rather cover the small radar than the left-hand panels
+      if (left - 10 - m.width < leftLimit()) break;
+      menu.style.right = `${Math.ceil(right0 - left + 10)}px`;
+    }
+  }
   const showMenu = (on) => {
     menu.hidden = !on;
     menuBtn.setAttribute('aria-expanded', String(on));
     menuBtn.classList.toggle('on', on);
+    placeMenu();
   };
   menuBtn.onclick = (e) => {
     e.stopPropagation();

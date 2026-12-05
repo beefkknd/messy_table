@@ -57,6 +57,10 @@ export function createCameraMover(stage) {
     get following() {
       return !!follow;
     },
+    // metres still to travel on the current flight (0 when none)
+    get remaining() {
+      return goal.pos ? camera.position.distanceTo(goal.pos) + controls.target.distanceTo(goal.target) : 0;
+    },
     stopFollow() {
       follow = null;
     },

@@ -366,9 +366,10 @@ export function drawCompass(g, x, y, rot) {
   g.restore();
 }
 
-// Labelled arrows at the exits (from meta.exits) and the freeway name on the road each exit joins.
+// Labelled arrows at the entry and exits (meta.entry, meta.exits) and the freeway name on the road each exit joins.
 function drawExits(g, t, view, site) {
-  for (const e of site.meta.exits || []) {
+  const entry = site.meta.entry ? [{ ...site.meta.entry, name: 'Entry from Canada', isEntry: true }] : [];
+  for (const e of [...entry, ...(site.meta.exits || [])]) {
     const [X, Y] = t.toScreen(e.x, e.y);
     const a = (view.rot || 0) - (e.heading_deg * Math.PI) / 180;
     g.save();
@@ -389,7 +390,7 @@ function drawExits(g, t, view, site) {
     g.stroke();
     g.fill();
     g.restore();
-    text(g, (e.name || '').toUpperCase(), X + 18, Y - 14, MAP.exitText);
+    text(g, `${e.isEntry ? '' : 'EXIT · '}${e.name || ''}`.toUpperCase(), X + 18, Y - 14, MAP.exitText);
     const road = site.roads.find((r) => r.id === e.joins);
     if (road && road.points.length > 1) {
       const m = road.points[Math.floor(road.points.length / 2)];

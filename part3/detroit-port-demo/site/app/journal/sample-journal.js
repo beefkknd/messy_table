@@ -1,4 +1,4 @@
-// SAMPLE DATA for the vehicle journal mock. Not an observation: the plate, carrier, container and times are invented,
+// SAMPLE DATA for the vehicle journal mock. Not an observation: the plates, trailer number, carrier and times are invented,
 // and every picture is a render of the app's 3D model from an estimated pole camera.
 // Wording rule: cameras see movement, not decisions, so events use observational verbs only.
 
@@ -29,11 +29,11 @@ export const subject = {
   rear: { still: 'trailer', caption: 'Rear · CAM-02 · 13:58:22' },
   fields: [
     { k: 'Licence plate', v: 'SMPL 4821', sub: 'Ontario (ON) · 3 reads', src: 'cam', conf: 0.94, big: true },
-    { k: 'Vehicle class', v: 'Tractor with container trailer', sub: '5 axles', src: 'cam', conf: 0.96 },
+    { k: 'Vehicle class', v: 'Tractor with box trailer', sub: '5 axles', src: 'cam', conf: 0.96 },
     { k: 'Make as seen', v: 'Long-nose conventional', sub: 'badge not legible', src: 'cam', conf: 0.71 },
-    { k: 'Colour', v: 'Navy tractor', sub: 'grey container', src: 'cam', conf: 0.9 },
+    { k: 'Colour', v: 'Navy tractor', sub: 'white box trailer', src: 'cam', conf: 0.9 },
     { k: 'Trailer plate', v: 'SMPL T77', sub: 'Ontario (ON)', src: 'cam', conf: 0.88 },
-    { k: 'Container', v: 'ZZZU 482190 3', sub: 'ISO 6346', src: 'cam', conf: 0.91, container: 'ZZZU4821903' },
+    { k: 'Trailer unit', v: 'SMPL 5310', sub: 'painted on the rear doors', src: 'cam', conf: 0.91 },
     { k: 'USDOT number', v: 'USDOT 9990421', sub: 'cab door', src: 'cam', conf: 0.82 },
     { k: 'Carrier as painted', v: 'Halden Ridge Freight', sub: 'fictional name, typed from the door image', src: 'opr' },
     { k: 'Hazmat placard', v: 'None seen', sub: 'front, rear and right side seen', src: 'cam', conf: 0.93 },
@@ -55,7 +55,7 @@ export const events = [
   { t: '13:58:12', zone: 'approach', where: 'Bridge landing', event: 'Entered site from the bridge', cam: 'CAM-01', still: 'entered', src: 'Detection', conf: 0.97, note: 'First sighting on the U.S. side.' },
   { t: '13:58:16', where: 'Bridge landing', event: 'Front plate read: SMPL 4821 (ON)', cam: 'CAM-01', still: 'plate', src: 'Plate read', conf: 0.94 },
   { t: '13:58:22', where: 'Bridge landing', event: 'Trailer plate read: SMPL T77 (ON)', cam: 'CAM-02', still: 'trailer', src: 'Plate read', conf: 0.88 },
-  { t: '13:58:25', where: 'Bridge landing', event: 'Container number read: ZZZU 482190 3', cam: 'CAM-02', still: 'container', src: 'Text read', conf: 0.91, note: 'Check digit passes.' },
+  { t: '13:58:25', where: 'Bridge landing', event: 'Trailer unit number read: SMPL 5310', cam: 'CAM-02', still: 'container', src: 'Text read', conf: 0.91, note: 'Painted on the rear doors.' },
   { t: '13:58:41', where: 'Commercial lane 9', event: 'Lane assigned: commercial lane 9', cam: 'CAM-03', still: 'lane9', src: 'Track', conf: 0.96, note: 'Entered the lane shown for trucks 7–9.' },
   { t: '13:58:52', until: '13:59:01', where: 'Lane 9 → lane 8', event: 'Changed lane from 9 to 8', cam: 'CAM-03', still: 'lanechange', src: 'Track', conf: 0.93, flag: 'Changed lanes inside the lane approach, after lane 9 was assigned.' },
   { t: '13:59:08', until: '14:01:34', zone: 'queue', where: 'Lane 8 queue', event: 'Joined queue, 3 vehicles ahead', cam: 'CAM-04', still: 'queue', src: 'Track', conf: 0.95, stop: true },
@@ -85,22 +85,6 @@ export const cameras = [
   { id: 'CAM-09', name: 'Exit lane, I-75 North', best: 'exitlane', match: 0.93 },
   { id: 'CAM-10', name: 'Exit gate', best: 'gate', match: 0.95 },
 ];
-
-// ISO 6346: letters map to 10..38 skipping multiples of 11; weights 2^i; sum mod 11, then mod 10.
-export function iso6346Check(code) {
-  const s = code.replace(/\s/g, '').toUpperCase();
-  if (!/^[A-Z]{3}[UJZ]\d{7}$/.test(s)) return { valid: false, expected: null };
-  const val = {};
-  let n = 10;
-  for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-    if (n % 11 === 0) n++;
-    val[c] = n++;
-  }
-  let sum = 0;
-  for (let i = 0; i < 10; i++) sum += (/\d/.test(s[i]) ? +s[i] : val[s[i]]) * 2 ** i;
-  const expected = (sum % 11) % 10;
-  return { valid: expected === +s[10], expected };
-}
 
 // Inspection findings: entered by an operator (cameras see where a truck went, not what a scanner showed).
 // Places come from truck-inspection.json sample_findings; wording is generic on purpose.

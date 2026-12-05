@@ -89,7 +89,7 @@ export function createPicker({ site, stage, app, ui, labels, mapView, plaza, fle
   }
 
   stage.canvas.addEventListener('pointerdown', (e) => {
-    down = { x: e.clientX, y: e.clientY };
+    down = e.fromBoard ? null : { x: e.clientX, y: e.clientY }; // a press passed on from a spread board is not a pick
   });
   stage.canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4 || e.button !== 0) return;

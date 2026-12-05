@@ -1,0 +1,114 @@
+[
+ {
+  "id": "sh-0992",
+  "file": "sh-0992.mp4",
+  "poster": "sh-0992.jpg",
+  "seconds": 13.8,
+  "width": 960,
+  "height": 540,
+  "mirrored": true,
+  "title": "Inbound pair, flatbed crane following",
+  "vehicles": [
+   {
+    "colour": "#2ab4e2",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#8fd9f6",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#4a7de8",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#137fb0",
+    "kind": "car"
+   }
+  ]
+ },
+ {
+  "id": "sh-1669",
+  "file": "sh-1669.mp4",
+  "poster": "sh-1669.jpg",
+  "seconds": 15.67,
+  "width": 960,
+  "height": 540,
+  "mirrored": true,
+  "title": "Flatbed, livestock box, curtain-sider",
+  "vehicles": [
+   {
+    "colour": "#2ab4e2",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#8fd9f6",
+    "kind": "rigid truck"
+   },
+   {
+    "colour": "#4a7de8",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#137fb0",
+    "kind": "truck with trailer"
+   }
+  ]
+ },
+ {
+  "id": "sh-1176",
+  "file": "sh-1176.mp4",
+  "poster": "sh-1176.jpg",
+  "seconds": 15.87,
+  "width": 960,
+  "height": 540,
+  "mirrored": true,
+  "title": "Curtain-sider and two pipe loads",
+  "vehicles": [
+   {
+    "colour": "#2ab4e2",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#4a7de8",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#8fd9f6",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#137fb0",
+    "kind": "rigid truck"
+   }
+  ]
+ },
+ {
+  "id": "sh-0083",
+  "file": "sh-0083.mp4",
+  "poster": "sh-0083.jpg",
+  "seconds": 14.8,
+  "width": 960,
+  "height": 540,
+  "mirrored": true,
+  "title": "Low loader and tipper through the junction",
+  "vehicles": [
+   {
+    "colour": "#2ab4e2",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#8fd9f6",
+    "kind": "truck with trailer"
+   },
+   {
+    "colour": "#4a7de8",
+    "kind": "car"
+   },
+   {
+    "colour": "#137fb0",
+    "kind": "car"
+   }
+  ]
+ }
+]

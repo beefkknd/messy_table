@@ -6,6 +6,7 @@ import { createStage } from './stage.js';
 import { createDaylight } from './daylight.js';
 import { buildGround } from './ground.js';
 import { buildBuildings } from './buildings.js';
+import { buildBorder } from './border.js';
 import { loadKit, windowMaterials } from './kit.js';
 import { buildPlaza } from './plaza.js';
 import { createLights } from './lights.js';
@@ -35,6 +36,8 @@ import { createVehicleCard } from './vehicle-card.js';
 import { createWorldTags } from './places3d.js';
 import { windowGlassExtra } from './buildings.js';
 import { createJournalMock } from './journal-mock.js';
+import { createCameras } from './cameras.js';
+import { loadPublic, createPublicMarks } from './public3d.js';
 
 const KIT = ['booth-island', 'booth-cabin', 'signal-stop-go', 'barrier-gate', 'lane-signal-arrow', 'lane-signal-x', 'bollard', 'canopy-bay', 'canopy-end', 'light-mast', 'concrete-barrier', 'island-nose', 'sign-diamond', 'water-barrier', 'fence-panel', 'cone', 'flagpole'];
 const MAJOR = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link']);
@@ -87,6 +90,7 @@ async function boot() {
     site.meta.backdrop?.file ? loadImage(dataBase + site.meta.backdrop.file) : Promise.resolve(null),
   ]);
   buildGround(scene, site, dataBase);
+  const border = buildBorder(scene, site);
   buildTrees(scene, site);
   const buildings = buildBuildings(scene, site);
   const plaza = buildPlaza(scene, site, kit);
@@ -230,8 +234,24 @@ async function boot() {
   const buildingTags = createWorldTags(tagLayer, buildings.named.map(({ b, at, h }) => ({ id: b.id, name: b.name, x: at[0], y: at[1], z: h + 3 })), stage, 'bld-tag');
   const roadTags = createWorldTags(tagLayer, signs.roadNames, stage, 'road-tag', 4000);
   const ui = createUi({ app, views, mover, traffic, daylight, mapView, labelPanel, site, data, fly });
-  const journalMock = createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl: document.getElementById('jpanel'), layer: document.getElementById('jm-layer') });
+  const journalMock = createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl: document.getElementById('jpanel'), layer: document.getElementById('jm-layer'), cardLayer: document.getElementById('jm-cards'),
+    onFold: () => requestAnimationFrame(() => {
+      measureInsets();
+      journalMock.relayout();
+    }) });
   ui.onLayout(() => journalMock.sync());
+  ui.onLayout(() => requestAnimationFrame(() => journalMock.relayout()));
+  const cams = createCameras({ scene, stage, mapView, root, layer: document.getElementById('cam-layer'), panelEl: document.getElementById('cam-panel') });
+  ui.onLayout(() => cams.sync());
+  const publicMarks = createPublicMarks({ layer: document.getElementById('pub-layer'), stage, mapView, list: data.stub ? [] : await loadPublic(`${dataBase}public.json`) });
+  // markers and cards over the scene pass the wheel through, so zooming works with the pointer on them
+  for (const id of ['jm-layer', 'jm-cards', 'cam-layer', 'pub-layer', 'tags']) {
+    document.getElementById(id).addEventListener('wheel', (e) => {
+      if (e.target.closest('.sp-card.open')) return;
+      e.preventDefault();
+      stage.canvas.dispatchEvent(new WheelEvent('wheel', e));
+    }, { passive: false });
+  }
   const picker = createPicker({ site, mapView, stage, app, ui, labels, plaza, fleetView, label3d, places3d, buildings, labelPanel });
   labels.onChange(() => {
     label3d.rebuild(labels.items, selectedId);
@@ -243,6 +263,7 @@ async function boot() {
   daylight.onChange((s) => {
     const l = s.lampLevel;
     setMapTheme(s.dark);
+    border?.setDark(s.dark);
     document.getElementById('app').dataset.theme = s.dark > 0.75 ? 'night' : s.dark > 0.35 ? 'dusk' : 'day';
     if (backdrops) mapData.backdrop = s.dark > 0.5 ? backdrops.night : backdrops.day;
     plaza.setLampLevel(l);
@@ -309,6 +330,7 @@ async function boot() {
   jump(views[0]);
   ui.applyParams(new URLSearchParams(location.search), jump);
   journalMock.sync();
+  cams.sync();
   document.getElementById('loading').remove();
 
   const clock = new THREE.Clock();
@@ -328,7 +350,9 @@ async function boot() {
   function measureInsets() {
     const W = window.innerWidth, H = window.innerHeight;
     const vis = (el) => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect() : null);
-    const l = vis(document.getElementById('live')), r = vis(document.getElementById('side')) || vis(document.getElementById('jpanel')), b = vis(document.getElementById('simstats'));
+    // the journal folded to its head leaves the right side open
+    const jp = document.getElementById('jpanel');
+    const l = vis(document.getElementById('live')), r = vis(document.getElementById('side')) || (jp.classList.contains('folded') ? null : vis(jp)), b = vis(document.getElementById('simstats'));
     const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
     const L = l ? l.right : 0, R = r ? W - r.left : 0, B = b ? H - b.top : 0;
     insets.dx = (L - R) / 2;
@@ -386,7 +410,9 @@ async function boot() {
     places3d.update(selectedId, true);
     buildingTags.update();
     roadTags.update();
-    journalMock.update();
+    journalMock.update(dt);
+    cams.update();
+    publicMarks.update();
     stage.composer.render();
     mapView.draw();
     if (mapView.t < 0.5 && root.dataset.radar === 'on' && frame++ % 2 === 0) radar.draw();

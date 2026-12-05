@@ -1,14 +1,15 @@
 // Vehicle journal mock: renders one sample journal as a report page and as the app's side panel.
-import { journal, subject, events, cameras, SOURCES, iso6346Check, findings, RECORDED_BY, TOOL_NOTE } from './sample-journal.js';
+import { journal, subject, events, cameras, SOURCES, findings, RECORDED_BY, TOOL_NOTE } from './sample-journal.js';
 import { rows, totals, fmtDur, words, timelineCsv, sha256 } from './model.js';
 import { createMap } from './map.js';
 import { renderPanel } from './panel.js';
 import { createInspection } from './inspect.js';
 import { createDriver } from './driver.js';
+import { footageReady, closeUp, closeUpNote, subjectFields, hasShots } from './footage.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const img = (still, kind) => `journal/img/${still}-${kind}.jpg`;
+const img = (still, kind) => (kind === 'crop' ? closeUp(still) : `journal/img/${still}-${kind}.jpg`);
 const conf = (c) => (c == null ? '' : c.toFixed(2));
 const state = { sel: null, exportedAt: null, hash: null };
 let map = null, inspection = null;
@@ -40,13 +41,9 @@ function renderHead() {
 }
 
 function renderSubject() {
-  const fig = (f) => `<figure class="j-shot"><img src="${img(f.still, 'crop')}" alt="${esc(f.caption)}"><figcaption>${esc(f.caption)}<span>Simulated camera view</span></figcaption></figure>`;
+  const fig = (f) => `<figure class="j-shot"><img src="${img(f.still, 'crop')}" alt="${esc(f.caption)}"><figcaption>${esc(f.caption)}<span>${closeUpNote()}</span></figcaption></figure>`;
   const field = (f) => {
     let extra = '';
-    if (f.container) {
-      const c = iso6346Check(f.container);
-      extra = c.valid ? `<span class="j-pass">✓ Check digit ${c.expected} passes</span>` : `<span class="j-review">Check digit fails (expected ${c.expected})</span>`;
-    }
     if (f.k === 'Driver') extra = '<a class="j-link d-jump" href="#driver">Driver card (illustration)</a>';
     return `<div class="j-field${f.big ? ' big' : ''}${f.src === 'none' ? ' none' : ''}"><dt>${esc(f.k)}</dt><dd><b>${esc(f.v)}</b>${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${extra}</dd>${srcTag(f.src, f.conf)}</div>`;
   };
@@ -54,7 +51,7 @@ function renderSubject() {
     <h2 id="h-subject">Subject</h2>
     <div class="j-subject">
       <div class="j-shots">${fig(subject.front)}${fig(subject.rear)}</div>
-      <dl class="j-fields">${subject.fields.map(field).join('')}</dl>
+      <dl class="j-fields">${subjectFields().map(field).join('')}</dl>
     </div>
     <p class="j-legend">How we know each field: ${Object.entries(SOURCES).map(([k, s]) => `${srcTag(k)} ${esc(s.label.toLowerCase())}`).join(' · ')}. Number = read confidence, 0 to 1.</p>`;
 }
@@ -244,6 +241,8 @@ function setTheme(t) {
 }
 
 async function boot() {
+  await footageReady;
+  if (hasShots()) document.querySelector('.j-foot').textContent = 'SAMPLE DATA. Invented plates, trailer number, carrier and times. Truck close-ups are real footage from another site, mirrored; site pictures are renders of the port\'s 3D model from estimated pole cameras.';
   renderHead();
   renderSubject();
   renderTotals();

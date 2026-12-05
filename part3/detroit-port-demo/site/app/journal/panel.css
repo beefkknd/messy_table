@@ -29,6 +29,7 @@
 .p-zones b { color: var(--ink); font-weight: 500; }
 .p-h { margin: 12px 14px 4px; color: var(--head); display: flex; justify-content: space-between; }
 .p-h small { font: 400 10px var(--mono); text-transform: none; letter-spacing: 0; color: var(--muted); }
+.p-listwrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .p-list { flex: 1; overflow-y: auto; margin: 0; padding: 0 14px; list-style: none; border-top: 1px solid var(--line); }
 .p-list li { display: grid; grid-template-columns: 56px 40px 1fr; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
 .p-list li .mono { font-size: 11px; color: var(--muted); }
