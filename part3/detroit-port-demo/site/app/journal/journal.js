@@ -304,7 +304,25 @@ function setTheme(t) {
   $('.p-backdrop').src = t === 'night' ? '../preview/clean-default-night.jpg' : '../preview/clean-default-day.jpg';
 }
 
+// Inside the site's detail layer (?embed=1): Back to site, the inspection's Back to site and Esc ask the site to slide
+// this page away instead of loading the site again.
+function embedded() {
+  if (!new URLSearchParams(location.search).has('embed') || window.parent === window) return;
+  const leave = () => window.parent.postMessage('close-detail', location.origin);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.j-back, .i-site')) return;
+    e.preventDefault();
+    leave();
+  });
+  // registered before the inspection's and the disclaimer's own Esc, so it sees whether one of those had something open
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.querySelector('.j-inspect.full') || document.querySelector('.dsc-pop:not([hidden])')) return;
+    leave();
+  });
+}
+
 async function boot() {
+  embedded();
   document.querySelector('.j-bar-note')?.insertAdjacentHTML('afterend', disclaimerHtml());
   wireDisclaimers();
   await footageReady;

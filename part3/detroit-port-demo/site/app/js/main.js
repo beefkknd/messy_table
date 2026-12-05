@@ -38,6 +38,7 @@ import { windowGlassExtra } from './buildings.js';
 import { createJournalMock } from './journal-mock.js';
 import { createCameras } from './cameras.js';
 import { loadPublic, createPublicMarks } from './public3d.js';
+import { createDetailLayer } from './detail-layer.js';
 import { disclaimerHtml, wireDisclaimers } from '../journal/disclaimer.js';
 
 // the Unofficial demo chip beside the simulated-traffic tag, there from the first paint
@@ -239,7 +240,23 @@ async function boot() {
   const buildingTags = createWorldTags(tagLayer, buildings.named.map(({ b, at, h }) => ({ id: b.id, name: b.name, x: at[0], y: at[1], z: h + 3 })), stage, 'bld-tag');
   const roadTags = createWorldTags(tagLayer, signs.roadNames, stage, 'road-tag', 4000);
   const ui = createUi({ app, views, mover, traffic, daylight, mapView, labelPanel, site, data, fly });
+  // The dossier slides in over the page (detail-layer.js); while it covers the scene, the scene, traffic and videos rest.
+  let covered = false;
+  const restingVideos = new Set();
+  const detail = createDetailLayer({
+    onCover: (on) => {
+      covered = on;
+      cams.setCovered(on);
+      if (on) {
+        for (const v of document.querySelectorAll('#jm-cards video')) if (!v.paused) (restingVideos.add(v), v.pause());
+      } else {
+        for (const v of restingVideos) v.isConnected && v.play?.().catch(() => {});
+        restingVideos.clear();
+      }
+    },
+  });
   const journalMock = createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl: document.getElementById('jpanel'), layer: document.getElementById('jm-layer'), cardLayer: document.getElementById('jm-cards'),
+    openDetail: (i) => detail.open(i),
     onFold: () => requestAnimationFrame(() => {
       measureInsets();
       journalMock.relayout();
@@ -354,9 +371,8 @@ async function boot() {
   function measureInsets() {
     const W = window.innerWidth, H = window.innerHeight;
     const vis = (el) => (el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect() : null);
-    // the journal folded to its head leaves the right side open
-    const jp = document.getElementById('jpanel');
-    const l = vis(document.getElementById('live')), r = vis(document.getElementById('side')) || (jp.classList.contains('folded') ? null : vis(jp)), b = vis(document.getElementById('simstats'));
+    // the mock-truck journal does not shift the view: opening it leaves him looking exactly where he was
+    const l = vis(document.getElementById('live')), r = vis(document.getElementById('side')), b = vis(document.getElementById('simstats'));
     const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
     const L = l ? l.right : 0, R = r ? W - r.left : 0, B = b ? H - b.top : 0;
     insets.dx = (L - R) / 2;
@@ -391,6 +407,7 @@ async function boot() {
   }
   function frameStep() {
     const dt = Math.min(0.1, clock.getDelta());
+    if (covered) return; // the dossier layer covers everything
     const simDt = ui.paused ? 0 : dt * ui.speed;
     if (simDt) traffic.step(simDt);
     plaza.tick(simDt);

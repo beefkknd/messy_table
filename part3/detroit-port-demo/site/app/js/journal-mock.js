@@ -1,6 +1,6 @@
 // Mock truck: one scripted sample visit shown in context. A docked journal panel, the visit's path with numbered
 // stops matching the timeline rows, the zones it used, and a gold stand-in truck at the selected stop.
-// It never touches the simulated traffic; closing it removes everything and puts the camera back.
+// It never touches the simulated traffic or the camera; closing it removes everything.
 // One button in the panel's head spreads the timeline onto the map as flags (journal-spread.js) and folds the panel to
 // its head; it stays spread through any camera move or view switch until the button is pressed again.
 import * as THREE from 'three';
@@ -10,8 +10,6 @@ import { footageReady } from '../journal/footage.js';
 import { createSpread } from './journal-spread.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const FRAME = { x: 90, y: 30 };
-const SPREAD_PITCH = (30 * Math.PI) / 180; // camera height above the horizon when spread (the list view sits near 48)
 const R = 9;
 const el = (tag, attrs = {}, text) => {
   const n = document.createElementNS(NS, tag);
@@ -34,9 +32,9 @@ function standIn(asset, paint) {
   return g;
 }
 
-export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl, layer, cardLayer, onFold }) {
+export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl, layer, cardLayer, onFold, openDetail }) {
   const { camera, controls } = stage;
-  let on = false, loading = null, data = null, sel = null, saved = null, panel = null;
+  let on = false, loading = null, data = null, sel = null, panel = null;
   const v = new THREE.Vector3();
   let spread = null, lastT = mapView.t;
 
@@ -178,7 +176,7 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     spread = createSpread({
       layer: cardLayer, stage, scene, panelEl, mapView, stops: data.stops,
       onOpen: (i) => select(i, 'card'),
-      onDetail: (i) => (location.href = `journal-mock.html?from=site${i != null ? `&sel=${i}` : ''}`),
+      onDetail: (i) => openDetail(i),
       onUnpin: () => panel?.markPins(spread.pins),
       // a grown flag needs dy more pixels below it: ease the view so the scene moves up by that much
       onRoom: (dy) => {
@@ -198,89 +196,13 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     spread.settled = () => mapView.t % 1 === 0 && mover.remaining < 0.03 * camera.position.distanceTo(controls.target);
   }
 
-  // Back to list returns to the view he had before spreading, if he is still in the same 2D / 3D mode.
-  let before = null;
+  // Spread and collect leave the camera where he is: flags are planted for his current view, the rest show as edge dots.
   function setSpread(on) {
     if (!spread || on === (spread.mode === 'map')) return;
     panel?.setSpread(on);
     onFold?.();
-    if (!on) {
-      spread.gather();
-      if (before && before.mode === mapView.mode) {
-        if (before.mode === '2d') mapView.centreOn(before.target.x, -before.target.z, before.dist);
-        else mover.fly(before.pos.toArray(), before.target.toArray(), before.fov);
-      }
-      before = null;
-      return;
-    }
-    before = { mode: mapView.mode, pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov, dist: camera.position.distanceTo(controls.target) };
-    spread.spread();
-    fitRoute();
-  }
-
-  // Frame the whole route inside the free part of the screen below the folded head, leaving room above it for flags.
-  function fitRoute() {
-    const st = spread.frameRect(), free = spread.measure(), W = stage.canvas.clientWidth, H = stage.canvas.clientHeight;
-    const fillW = 0.62 * (st.x1 - st.x0), fillH = 0.62 * (st.y1 - st.y0);
-    // where the route's centre should land, relative to the projection centre, which main.js moves to the middle of
-    // the uncovered stage (the free rect without the head)
-    const ox = (st.x0 + st.x1 - free.x0 - free.x1) / 2, oy = (st.y0 + st.y1 - free.y0 - free.y1) / 2;
-    if (mapView.mode === '2d') {
-      // top-down with the map's own rotation: u to the screen's right, w to its top
-      const th = mapView.theta, c = Math.cos(th), s = Math.sin(th), tan = Math.tan((6 * Math.PI) / 180);
-      const u = data.probe.map(([x, y]) => x * c + y * s), w = data.probe.map(([x, y]) => -x * s + y * c);
-      const [u0, u1, w0, w1] = [Math.min(...u), Math.max(...u), Math.min(...w), Math.max(...w)];
-      const r = Math.max((w1 - w0) / (fillH / H) / (2 * tan), (u1 - u0) / (fillW / W) / (2 * tan * (W / H)));
-      const mpp = (2 * r * tan) / H;
-      const uc = (u0 + u1) / 2 - ox * mpp, wc = (w0 + w1) / 2 + oy * mpp;
-      return mapView.centreOn(uc * c - wc * s, uc * s + wc * c, r);
-    }
-    fitRoute3D(st, free, fillW, fillH, W, H);
-  }
-
-  // Solve the 3D framing on a stand-in camera with the view offset main.js will settle on: keep the heading, lower the
-  // view to SPREAD_PITCH so the boards stand up and face him, scale the distance until the route fills the frame, and
-  // slide the target until it sits in the frame's middle.
-  function fitRoute3D(st, free, fillW, fillH, W, H) {
-    const cam = camera.clone();
-    cam.setViewOffset(W, H, -(free.x0 + free.x1 - W) / 2, -(free.y0 + free.y1 - H) / 2, W, H);
-    const off = camera.position.clone().sub(controls.target);
-    let dist = off.length();
-    const flat = Math.hypot(off.x, off.z) || 1, e = SPREAD_PITCH;
-    const dir = new THREE.Vector3((off.x / flat) * Math.cos(e), Math.sin(e), (off.z / flat) * Math.cos(e));
-    const xs = data.probe.map((p) => p[0]), ys = data.probe.map((p) => p[1]);
-    const target = new THREE.Vector3((Math.min(...xs) + Math.max(...xs)) / 2, 0, -(Math.min(...ys) + Math.max(...ys)) / 2);
-    const goal = { x: (st.x0 + st.x1) / 2, y: (st.y0 + st.y1) / 2 + 0.08 * (st.y1 - st.y0) };
-    const v = new THREE.Vector3(), ndc = new THREE.Vector2();
-    const ground = (px, py) => {
-      ray.setFromCamera(ndc.set((px / W) * 2 - 1, 1 - (py / H) * 2), cam);
-      return ray.ray.intersectPlane(plane, new THREE.Vector3());
-    };
-    const box = () => {
-      cam.position.copy(target).addScaledVector(dir, dist);
-      cam.lookAt(target);
-      cam.updateMatrixWorld();
-      const pr = data.probe.map(([x, y]) => v.set(x, 0, -y).project(cam).clone());
-      if (pr.some((p) => p.z > 1)) return null;
-      const px = pr.map((p) => ((p.x + 1) / 2) * W), py = pr.map((p) => ((1 - p.y) / 2) * H);
-      return { x0: Math.min(...px), x1: Math.max(...px), y0: Math.min(...py), y1: Math.max(...py) };
-    };
-    // damped steps: the near end of the route grows faster than the far end as the view lowers
-    for (let it = 0; it < 24; it++) {
-      let b = box();
-      if (!b) {
-        dist *= 1.3;
-        continue;
-      }
-      const k = Math.max((b.x1 - b.x0) / fillW, (b.y1 - b.y0) / fillH);
-      dist *= Math.min(1.6, Math.max(0.6, k)) ** 0.7;
-      b = box();
-      if (!b) continue;
-      const a = ground((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2), c = ground(goal.x, goal.y);
-      if (a && c) target.addScaledVector(a.sub(c), 0.7);
-    }
-    dist = Math.min(dist, controls.maxDistance * 0.97);
-    mover.fly(target.clone().addScaledVector(dir, dist).toArray(), target.toArray(), camera.fov);
+    if (on) spread.spread();
+    else spread.gather();
   }
 
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -288,20 +210,14 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     ray.setFromCamera(new THREE.Vector2((px / stage.canvas.clientWidth) * 2 - 1, 1 - (py / stage.canvas.clientHeight) * 2), camera);
     return ray.ray.intersectPlane(plane, new THREE.Vector3());
   }
-  function frameVisit() {
-    if (mapView.mode === '2d') return mapView.centreOn(FRAME.x, FRAME.y, 7600);
-    mover.fly([FRAME.x - 380, 1050, -FRAME.y + 820], [FRAME.x + 10, 0, -FRAME.y - 40], 42);
-  }
-
   async function open() {
     if (on) return;
     on = true;
-    saved = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov, dist: camera.position.distanceTo(controls.target) };
     await footageReady;
     if (!on) return;
     panel = renderPanel(panelEl, {
       kicker: 'Mock truck',
-      onDetail: () => (location.href = 'journal-mock.html?from=site'),
+      onDetail: () => openDetail(null),
       onClose: () => ui.setItem('journal', false),
       onRow: (i) => pinRow(i),
       onSpread: () => setSpread(spread?.mode !== 'map'),
@@ -316,8 +232,7 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     }
     if (!on) return;
     if (!spread) makeSpread();
-    sel = null;
-    frameVisit();
+    sel = null; // the view stays where he was looking: the route and the panel just appear
   }
 
   function close() {
@@ -329,9 +244,6 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     panel?.setSpread(false);
     onFold?.();
     layer.replaceChildren();
-    if (!saved) return;
-    if (mapView.mode === '2d') mapView.centreOn(saved.target.x, -saved.target.z, saved.dist);
-    else mover.fly(saved.pos.toArray(), saved.target.toArray(), saved.fov);
   }
 
   // the layer is redrawn every frame, so a click (down and up on one node) would miss: act on pointerdown.

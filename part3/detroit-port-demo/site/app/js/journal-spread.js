@@ -79,16 +79,6 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     safe.radar = rd && rd.width ? { x0: rd.left - 6 - st.left, y0: rd.top - 6 - st.top, x1: rd.right + 6 - st.left, y1: rd.bottom + 6 - st.top } : null;
     return safe;
   }
-  // where the route is framed: the free part beside or below the folded head
-  function frameRect() {
-    const s = measure();
-    if (!s.head) return s;
-    // the larger of: the band below the head, or the column left of the head (and of the radar above it)
-    const below = { ...s, y0: Math.max(s.y0, s.head.y1 + 12) }, beside = { ...s, x1: Math.min(s.x1, s.head.x0 - 12) };
-    const size = (r) => Math.max(0, r.x1 - r.x0) * Math.max(0, r.y1 - r.y0);
-    return size(beside) > size(below) ? beside : below;
-  }
-
   const size = () => [stageEl.clientWidth, stageEl.clientHeight];
   function onGround(px, py, W, H) {
     ndc.set((px / W) * 2 - 1, 1 - (py / H) * 2);
@@ -295,7 +285,7 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
   }
 
   function update(dt) {
-    if (mode === 'map' && pendingSince && performance.now() - pendingSince > 250 && (settled() || performance.now() - pendingSince > 2200)) {
+    if (mode === 'map' && pendingSince && (settled() || performance.now() - pendingSince > 2200)) {
       pendingSince = 0;
       plant();
     }
@@ -584,7 +574,6 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     peek,
     update,
     measure,
-    frameRect,
     clear,
     setOpen,
     // re-plant from the current view (after a 2D / 3D switch or a resize)

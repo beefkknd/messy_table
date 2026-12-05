@@ -55,6 +55,7 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
   const tiles = new Map(); // camera index -> { el, video, wantPlay, seen }
   const playing = []; // camera indexes in play order, oldest first
   let maxPlaying = 6; // tiles playing at once, the rest hold their poster
+  let covered = false; // the dossier layer is over the page
   panelEl.classList.add('cam-wall');
 
   // Wall shapes with no empty cell: columns, rows and whether the newest tile spans 2 by 2 (a bigger 16:9 tile).
@@ -120,7 +121,7 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
   function sync(k) {
     const t = tiles.get(k);
     if (!t?.video) return;
-    const run = t.wantPlay && t.seen && !document.hidden;
+    const run = t.wantPlay && t.seen && !document.hidden && !covered;
     if (run) {
       if (t.video.preload !== 'auto') {
         t.video.preload = 'auto';
@@ -249,6 +250,11 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
     stop,
     get playing() {
       return playing.length;
+    },
+    // pause every tile while the dossier covers the page, and resume them after
+    setCovered(on) {
+      covered = on;
+      tiles.forEach((_, k) => sync(k));
     },
     get maxPlaying() {
       return maxPlaying;
