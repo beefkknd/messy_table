@@ -1,0 +1,247 @@
+{
+ "source": "https://bwt.cbp.gov/api/bwtnew",
+ "fetched": "2026-12-04T20:49:12-05:00",
+ "note": "one saved reading for offline use; the page prefers the live feed",
+ "crossings": [
+  {
+   "port_number": "380001",
+   "border": "Canadian Border",
+   "port_name": "Detroit",
+   "crossing_name": "Ambassador Bridge",
+   "hours": "24 hrs/day",
+   "date": "12/4/2026",
+   "time": "20:49:12",
+   "port_status": "Open",
+   "commercial_vehicle_lanes": {
+    "maximum_lanes": "13",
+    "cv_automation_type": "Manual",
+    "cv_segment_from": "",
+    "cv_segment_to": "",
+    "cv_standard_tolerance": "",
+    "cv_fast_tolerance": "",
+    "standard_lanes": {
+     "update_time": "At 8:00 pm EST",
+     "operational_status": "no delay",
+     "delay_minutes": "0",
+     "lanes_open": "5"
+    },
+    "FAST_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "passenger_vehicle_lanes": {
+    "maximum_lanes": "18",
+    "pv_automation_type": "Manual",
+    "pv_segment_from": "",
+    "pv_segment_to": "",
+    "pv_standard_tolerance": "",
+    "pv_nexus_sentri_tolerance": "",
+    "pv_ready_tolerance": "",
+    "standard_lanes": {
+     "update_time": "At 8:00 pm EST",
+     "operational_status": "no delay",
+     "delay_minutes": "0",
+     "lanes_open": "3"
+    },
+    "NEXUS_SENTRI_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "ready_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "pedestrian_lanes": {
+    "maximum_lanes": "N/A",
+    "ped_automation_type": "Manual",
+    "ped_segment_from": "",
+    "ped_segment_to": "",
+    "ped_standard_tolerance": "",
+    "ped_ready_tolerance": "",
+    "standard_lanes": {
+     "update_time": "",
+     "operational_status": "N/A",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "ready_lanes": {
+     "update_time": "",
+     "operational_status": "N/A",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "construction_notice": "A Ready Lane is available from 11am-2pm Monday through Friday.  More at: https://www.cbp.gov/travel",
+   "automation": "0",
+   "automation_enabled": "0"
+  },
+  {
+   "port_number": "380102",
+   "border": "Canadian Border",
+   "port_name": "Detroit",
+   "crossing_name": "Gordie Howe International Bridge ",
+   "hours": "24 hrs/day",
+   "date": "12/4/2026",
+   "time": "20:49:12",
+   "port_status": "Open",
+   "commercial_vehicle_lanes": {
+    "maximum_lanes": "15",
+    "cv_automation_type": "Manual",
+    "cv_segment_from": "",
+    "cv_segment_to": "",
+    "cv_standard_tolerance": "",
+    "cv_fast_tolerance": "",
+    "standard_lanes": {
+     "update_time": "At 8:00 pm EST",
+     "operational_status": "no delay",
+     "delay_minutes": "0",
+     "lanes_open": "3"
+    },
+    "FAST_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "passenger_vehicle_lanes": {
+    "maximum_lanes": "21",
+    "pv_automation_type": "Manual",
+    "pv_segment_from": "",
+    "pv_segment_to": "",
+    "pv_standard_tolerance": "",
+    "pv_nexus_sentri_tolerance": "",
+    "pv_ready_tolerance": "",
+    "standard_lanes": {
+     "update_time": "At 8:00 pm EST",
+     "operational_status": "no delay",
+     "delay_minutes": "0",
+     "lanes_open": "4"
+    },
+    "NEXUS_SENTRI_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "ready_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "pedestrian_lanes": {
+    "maximum_lanes": "2",
+    "ped_automation_type": "Manual",
+    "ped_segment_from": "",
+    "ped_segment_to": "",
+    "ped_standard_tolerance": "",
+    "ped_ready_tolerance": "",
+    "standard_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "ready_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "construction_notice": "",
+   "automation": "0",
+   "automation_enabled": "0"
+  },
+  {
+   "port_number": "380002",
+   "border": "Canadian Border",
+   "port_name": "Detroit",
+   "crossing_name": "Windsor Tunnel",
+   "hours": "24 hrs/day",
+   "date": "12/4/2026",
+   "time": "20:49:12",
+   "port_status": "Open",
+   "commercial_vehicle_lanes": {
+    "maximum_lanes": "1",
+    "cv_automation_type": "Manual",
+    "cv_segment_from": "",
+    "cv_segment_to": "",
+    "cv_standard_tolerance": "",
+    "cv_fast_tolerance": "",
+    "standard_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "FAST_lanes": {
+     "update_time": "",
+     "operational_status": "N/A",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "passenger_vehicle_lanes": {
+    "maximum_lanes": "10",
+    "pv_automation_type": "Manual",
+    "pv_segment_from": "",
+    "pv_segment_to": "",
+    "pv_standard_tolerance": "",
+    "pv_nexus_sentri_tolerance": "",
+    "pv_ready_tolerance": "",
+    "standard_lanes": {
+     "update_time": "At 8:00 pm EST",
+     "operational_status": "no delay",
+     "delay_minutes": "0",
+     "lanes_open": "4"
+    },
+    "NEXUS_SENTRI_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "ready_lanes": {
+     "update_time": "",
+     "operational_status": "Lanes Closed",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "pedestrian_lanes": {
+    "maximum_lanes": "N/A",
+    "ped_automation_type": "Manual",
+    "ped_segment_from": "",
+    "ped_segment_to": "",
+    "ped_standard_tolerance": "",
+    "ped_ready_tolerance": "",
+    "standard_lanes": {
+     "update_time": "",
+     "operational_status": "N/A",
+     "delay_minutes": "",
+     "lanes_open": ""
+    },
+    "ready_lanes": {
+     "update_time": "",
+     "operational_status": "N/A",
+     "delay_minutes": "",
+     "lanes_open": ""
+    }
+   },
+   "construction_notice": "A Ready Lane is available from 11am-2pm Monday through Friday.  More at: https://www.cbp.gov/travel",
+   "automation": "0",
+   "automation_enabled": "0"
+  }
+ ]
+}

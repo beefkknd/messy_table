@@ -1,0 +1,83 @@
+/* One palette and one type voice for the whole page. Fonts: IBM Plex Sans and IBM Plex Mono (SIL OFL), local. */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --font: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* structure and accent */
+  --navy: #1e2f5e; --gold: #e3a72b; --amber: #e3a72b;
+  /* cool data family, ice to deep */
+  --ice: #d4f1fd; --sky: #8fd9f6; --cyan: #2ab4e2; --ocean: #137fb0; --deep: #0b4f74;
+  /* status only */
+  --ok: #1fa98f; --warn: #e0a12b; --alert: #d6453d;
+  --car: var(--cyan); --truck: var(--deep);
+}
+#app { --car: var(--cyan); --truck: var(--deep); --ink: #121c33; --muted: #66728a; --line: #d3d9e2; --navy-2: #121c33; --tile: #fbfcfd; --tile-line: #d9dee6; --bg: #e9ecf0; }
+#app[data-theme="night"] { --truck: var(--ice); --ink: #e6ecf5; --muted: #8b98b2; --line: #243049; --navy-2: #e6ecf5; --tile: #0f1726; --tile-line: #22304a; --bg: #080d18;
+  --glass: rgba(9, 14, 26, 0.84); --glass-line: rgba(143, 217, 246, 0.14); }
+
+html, body, button, input, select, textarea { font-family: var(--font); }
+body { font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; letter-spacing: 0.005em; }
+.tile .big, .stats, .coords, .vcard .vid, .vcard dd, .timebar .clock b, .cmp td, kbd, .chart text, .suntimes, .list li small { font-variant-numeric: tabular-nums; }
+.tile .big, .timebar .clock b, .vcard .vid, .coords, kbd { font-family: var(--mono); }
+.tile .big { font-weight: 600; letter-spacing: -0.02em; }
+h6, .grouphead h5, .chip, .tabs button, .dock-tab, .tools button { text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+h6 { font-size: 10px; }
+.tabs button { font-size: 11px; }
+.tools button { font-size: 10.5px; letter-spacing: 0.06em; }
+.brand b { font-weight: 600; letter-spacing: 0.01em; }
+.brand small { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* crisp, nearly square shapes and 1 px rules */
+.panel, .dash.live, .side, .dash.sim, .dock-tab, .topbar .collapse { border-radius: 4px !important; }
+.tile, .card, .seg, .views button, .list li, .card input, .card select, .card textarea, .timebar .now, .tools button, .io button, .traffic > button, .card button, .vcard button.primary { border-radius: 3px !important; }
+.seg button { border-radius: 2px !important; }
+.chip { border-radius: 2px; padding: 3px 7px; font-size: 9.5px; }
+.tile { box-shadow: none; }
+.topbar { box-shadow: 0 1px 0 var(--gold) !important; border-bottom: 0; }
+#radar { box-shadow: 0 0 0 1px rgba(143, 217, 246, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3); }
+.tag { border-radius: 3px; font-size: 11.5px; letter-spacing: 0.01em; }
+.tag small { font-family: var(--mono); }
+
+/* accents: navy structure, gold selection, cyan for live/interactive */
+.seg button.on, #mode button.on, .timebar .now.on, .tools button.on, button.primary { background: var(--navy) !important; color: #fff !important; border-color: var(--navy) !important; }
+#app[data-theme="night"] .seg button.on, #app[data-theme="night"] #mode button.on, #app[data-theme="night"] .timebar .now.on,
+#app[data-theme="night"] .tools button.on, #app[data-theme="night"] button.primary { background: #16324f !important; color: var(--ice) !important; border-color: var(--ocean) !important; }
+.tabs button.on { color: var(--navy); border-bottom-color: var(--cyan); }
+#app[data-theme="night"] .tabs button.on { color: var(--sky); }
+.list li.sel { background: rgba(227, 167, 43, 0.14); box-shadow: inset 2px 0 0 var(--gold); }
+.chip.sim { background: rgba(227, 167, 43, 0.12); color: #8a6212; border: 1px solid rgba(227, 167, 43, 0.55); }
+#app[data-theme="night"] .chip.sim { color: #f0c771; }
+.chip.live { background: rgba(31, 169, 143, 0.1); color: var(--ok); border: 1px solid rgba(31, 169, 143, 0.5); }
+.chip.saved { background: rgba(224, 161, 43, 0.1); color: #9a6a0e; border: 1px solid rgba(224, 161, 43, 0.5); }
+.tile.status.ok .big, #app[data-theme="night"] .tile.status.ok .big { color: var(--ok); }
+.tile.status.warn .big { color: var(--alert); }
+.meter i { background: linear-gradient(90deg, var(--ocean), var(--cyan)); }
+.chart .car { fill: var(--car); } .chart .truck { fill: var(--truck); }
+.chart .avg-car { stroke: var(--cyan); } .chart .avg-truck { stroke: var(--truck); }
+.legend i.car, .k.passenger, .strip i.passenger { background: var(--car); }
+.legend i.truck, .k.commercial, .strip i.commercial { background: var(--truck); }
+.k.shut { background: var(--alert); }
+.strip i.shut { background: repeating-linear-gradient(45deg, rgba(214, 69, 61, 0.55) 0 3px, transparent 3px 6px); }
+.dash .note { border-left-color: var(--cyan); }
+.cmp tr.me td { color: var(--ink); }
+.state { border-radius: 2px; font-family: var(--mono); font-size: 11.5px; }
+.s-queued { background: rgba(224, 161, 43, 0.16); } .s-at-booth { background: rgba(42, 180, 226, 0.16); } .s-released, .s-leaving { background: rgba(31, 169, 143, 0.14); }
+#app[data-theme="night"] .s-queued, #app[data-theme="night"] .s-at-booth, #app[data-theme="night"] .s-released, #app[data-theme="night"] .s-leaving { color: var(--ink); }
+.road-tag { background: var(--navy); color: var(--ice); box-shadow: 0 0 0 1px var(--cyan); }
+.bld-tag { background: rgba(18, 28, 51, 0.92); box-shadow: 0 0 0 1px rgba(143, 217, 246, 0.6); }
+input[type="checkbox"], input[type="range"] { accent-color: var(--cyan); }
+
+/* places: one marker colour, group told by a crisp code, rank by weight */
+.list li .pcode { grid-row: span 2; width: 26px; height: 18px; display: grid; place-items: center; font: 600 9.5px var(--mono); letter-spacing: 0.04em;
+  color: var(--ice); background: var(--navy); border-radius: 2px; }
+#app[data-theme="night"] .list li .pcode { color: var(--navy); background: var(--sky); }
+.list li:has(.pcode) { grid-template-columns: 26px 1fr; }
+.list li b.r1 { font-weight: 700; }
+.tag i.pdot { width: auto; height: auto; border-radius: 2px; padding: 0 3px; font: 600 9px var(--mono); color: var(--navy); background: var(--sky); font-style: normal; }

@@ -1,0 +1,69 @@
+/* Full-window view: the scene fills the browser; header, panels and controls float over it. The insets the
+   panels cover are exposed as --inset-* so small overlays stay in the uncovered middle. */
+#app {
+  display: block;
+  --inset-top: 56px;
+  --inset-left: calc(var(--left) + 20px);
+  --inset-right: calc(var(--right) + 20px);
+  --inset-bottom: calc(var(--bottom) + 20px);
+  --glass: rgba(248, 249, 251, 0.84);
+  --glass-line: rgba(30, 47, 94, 0.14);
+}
+#app[data-left="off"], #app[data-panels="off"] { --inset-left: 0px; }
+#app[data-right="off"], #app[data-panels="off"] { --inset-right: 0px; }
+#app[data-bottom="off"], #app[data-panels="off"] { --inset-bottom: 0px; }
+#app[data-theme="night"] { --glass: rgba(12, 18, 32, 0.8); --glass-line: rgba(140, 160, 200, 0.16); }
+#app[data-theme="dusk"] { --glass: rgba(236, 238, 243, 0.84); }
+
+.stage { position: fixed; inset: 0; margin: 0; border-radius: 0; box-shadow: none; z-index: 0; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 20; background: var(--glass) !important;
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+
+.dash.live, .side, .dash.sim { position: fixed; z-index: 10; background: var(--glass); border: 1px solid var(--glass-line); border-radius: 12px;
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 8px 28px rgba(10, 20, 40, 0.18); }
+.dash.live { left: 10px; top: 66px; bottom: calc(var(--bottom) + 20px); width: var(--left); }
+.side { right: 10px; top: 66px; bottom: calc(var(--bottom) + 20px); width: var(--right); margin: 0; }
+.dash.sim { left: calc(var(--inset-left) + 0px); right: var(--inset-right); bottom: 10px; height: var(--bottom); padding: 8px 10px; }
+#app[data-left="off"] .dash.sim { left: 10px; }
+#app[data-right="off"] .dash.sim { right: 10px; }
+#app[data-bottom="off"] .dash.live, #app[data-bottom="off"] .side { bottom: 10px; }
+#app[data-panels="off"] .dash.live, #app[data-panels="off"] .side, #app[data-panels="off"] .dash.sim,
+#app[data-panels="off"] .dock-tab, #app[data-panels="off"] .views { display: none; }
+#app[data-panels="off"] .traffic { opacity: 0.92; }
+.dash .tile { background: color-mix(in srgb, var(--tile) 82%, transparent); }
+
+.dock-tab { position: fixed; z-index: 11; display: none; border: 1px solid var(--glass-line); background: var(--glass); color: var(--ink);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-weight: 650; font-size: 12px; padding: 7px 11px; border-radius: 9px; box-shadow: 0 4px 14px rgba(10,20,40,0.15); }
+.dock-tab.left { left: 10px; top: 72px; }
+.dock-tab.right { right: 10px; top: 72px; }
+.dock-tab.bottom { left: 50%; transform: translateX(-50%); bottom: 10px; }
+#app[data-left="off"] .dock-tab.left, #app[data-right="off"] .dock-tab.right, #app[data-bottom="off"] .dock-tab.bottom { display: block; }
+#app[data-left="off"][data-right="off"] .dock-tab.right { top: 72px; }
+
+.views { left: calc(var(--inset-left) + 10px); top: calc(var(--inset-top) + 10px); }
+#app[data-left="off"] .views { top: calc(var(--inset-top) + 52px); }
+.vcard { left: calc(var(--inset-left) + 196px); top: calc(var(--inset-top) + 10px); }
+#radar { right: calc(var(--inset-right) + 12px); top: calc(var(--inset-top) + 12px); }
+#app[data-right="off"] #radar { top: calc(var(--inset-top) + 52px); }
+.keyhint, .toast { left: calc(var(--inset-left) + (100vw - var(--inset-left) - var(--inset-right)) / 2); top: calc(var(--inset-top) + 10px); }
+.traffic { left: calc(var(--inset-left) + (100vw - var(--inset-left) - var(--inset-right)) / 2); bottom: calc(var(--inset-bottom) + 10px);
+  background: var(--glass); max-width: calc(100vw - var(--inset-left) - var(--inset-right) - 20px); flex-wrap: wrap; justify-content: center; }
+#app[data-bottom="off"] .traffic { bottom: 52px; }
+#app[data-panels="off"] .traffic { bottom: 10px; }
+.credit { left: calc(var(--inset-left) + 10px); bottom: calc(var(--inset-bottom) + 4px); }
+.views, .traffic, .vcard, .keyhint { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.topbar .collapse.wide { width: auto; padding: 0 8px; display: flex; gap: 5px; align-items: center; font-size: 12px; font-weight: 600; }
+.topbar .collapse kbd { font-size: 9px; padding: 1px 3px; }
+#app[data-panels="off"] #panels-toggle { background: var(--navy); color: #fff; }
+html, body { overflow: hidden; }
+.dash, .pane, .side { scrollbar-width: thin; scrollbar-color: rgba(120, 132, 155, 0.45) transparent; }
+.dash::-webkit-scrollbar, .pane::-webkit-scrollbar { width: 6px; height: 6px; }
+.dash::-webkit-scrollbar-thumb, .pane::-webkit-scrollbar-thumb { background: rgba(120, 132, 155, 0.45); border-radius: 3px; }
+.dash::-webkit-scrollbar-track, .pane::-webkit-scrollbar-track { background: transparent; }
+.dash.sim { overflow: hidden; }
+.dash.sim .tiles { overflow: hidden; }
+#app { --bottom: 140px; }
+.traffic { gap: 6px; padding: 6px 8px; }
+.traffic .seg.small button { padding: 4px 7px; }
+.dash.sim .tile .big { white-space: nowrap; font-size: 20px; }
+.dash.sim .tile h6 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

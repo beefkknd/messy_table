@@ -1,0 +1,162 @@
+/* Print / Save as PDF: two pages on A4 or Letter. Page 1: header, subject, totals, timeline. Page 2: map beside
+   exceptions and audit, then the sightings. Always printed in the day palette. */
+@page {
+  margin: 12mm 11mm 14mm;
+  @top-left { content: "Vehicle journal VJ-20261203-0042"; font: 500 7.5pt "IBM Plex Mono", monospace; color: #66728a; }
+  @top-right { content: "2026-12-03 · America/Detroit"; font: 500 7.5pt "IBM Plex Mono", monospace; color: #66728a; }
+  @bottom-left { content: "SAMPLE DATA. Invented vehicle and times; pictures are simulated camera views of a 3D model."; font: 600 7pt "IBM Plex Sans", sans-serif; color: #8a6212; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 500 7.5pt "IBM Plex Mono", monospace; color: #121c33; }
+}
+html, html[data-theme="night"] { --bg: #fff; --sheet: #fff; --ink: #121c33; --muted: #5d6880; --line: #cfd5df; --soft: #f1f3f6; --head: #1e2f5e;
+  --path: #137fb0; --review: #8a5b06; --wash: rgba(255, 255, 255, 0.5); --sel: transparent; color-scheme: light; }
+html[data-theme="night"] .m-backdrop { filter: none; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #fff; font-size: 8.2pt; line-height: 1.32; }
+.j-bar, .p-stage, .j-actions, .j-reset, .j-ref input, .j-legend.screen, .j-tablewrap + .j-legend { display: none !important; }
+.j-doc[hidden] { display: grid !important; }
+.j-doc { max-width: none; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 82mm 1fr; column-gap: 7mm;
+  grid-template-areas: "head head" "subject subject" "totals totals" "timeline timeline" "map exc" "map audit" "sight sight" "foot foot"; }
+.j-tl-map, .j-two { display: contents; }
+.j-head { grid-area: head; gap: 6mm; padding-bottom: 3mm; grid-template-columns: 52mm 1fr; }
+#subject { grid-area: subject; } #totals { grid-area: totals; } #timeline { grid-area: timeline; }
+#map { grid-area: map; position: static; break-before: page; max-width: none; align-self: start; }
+#exceptions { grid-area: exc; break-before: page; } #audit { grid-area: audit; align-self: start; }
+#sightings { grid-area: sight; } .j-foot { grid-area: foot; }
+.j-sec { margin-top: 3.2mm; }
+.j-sec h2 { margin-bottom: 1.6mm; padding-bottom: 1mm; font-size: 7.2pt; }
+.j-sec h2 small { font-size: 7.4pt; }
+.j-legend { margin-top: 1.2mm; font-size: 6.8pt; }
+.j-head h1 { font-size: 17pt; }
+.j-kicker { font-size: 6.6pt; }
+.j-id { font-size: 9pt; margin-top: 1.5mm; }
+.j-sample { font-size: 6.4pt; padding: 1px 5px; }
+.j-meta { gap: 1.6mm 4mm; }
+.j-meta dt, .j-fields dt, .j-tile dt, .j-auditlist dt { font-size: 6.2pt; }
+.j-meta dd { font-size: 8pt; }
+.j-meta dd small, .j-auditlist dd small { font-size: 6.8pt; }
+.j-ref-print { display: block; min-height: 4.2mm; border-bottom: 0.6pt solid #121c33; font: 500 8.5pt "IBM Plex Mono", monospace; }
+.j-subject { grid-template-columns: 70mm 1fr; gap: 5mm; }
+.j-shots { grid-template-columns: 34mm 34mm; gap: 2mm; }
+.j-shot figcaption { font-size: 6.6pt; margin-top: 0.6mm; }
+.j-shot figcaption span { font-size: 5.8pt; }
+.j-fields { gap: 0 5mm; }
+.j-field { padding: 1.1mm 0; }
+.j-field dd { font-size: 8pt; }
+.j-field.big dd b { font-size: 11.5pt; }
+.j-src { font-size: 6.2pt; padding: 0 3px; }
+.j-tile { padding: 1.6mm 2.4mm; }
+.j-tile dd { font-size: 12pt; }
+.j-tile dd small { font-size: 6.6pt; margin-top: 0.4mm; }
+.j-zones { margin-top: 2mm; }
+.j-zbar { height: 2.4mm; }
+.j-zseg b { font-size: 6.2pt; margin-top: 0.6mm; } .j-zseg em { font-size: 7pt; }
+.j-tablewrap { overflow: visible; }
+.j-table { min-width: 0; }
+.c-n { width: 6mm; } .c-t { width: 15mm; } .c-w { width: 22mm; } .c-d { width: 11mm; } .c-c { width: 13mm; } .c-i { width: 12mm; } .c-s { width: 18mm; } .c-o { width: 26%; }
+.j-table th { font-size: 6.2pt; padding: 1mm 1.2mm; }
+.j-table td { font-size: 7.6pt; padding: 0.9mm 1.2mm; }
+.j-table td small { font-size: 6.4pt; }
+.j-table tr { break-inside: avoid; }
+.j-n span { width: 4.2mm; height: 4.2mm; font-size: 6.6pt; }
+.j-thumb img { width: 10.5mm; height: 7.9mm; }
+.j-srccell, .j-srccell b, .j-note { font-size: 7pt; }
+.j-review { font-size: 5.8pt; padding: 0 3px; }
+.j-gap td { padding-top: 1.4mm; padding-bottom: 1.4mm; }
+.j-svg { max-height: none; }
+.j-maplegend { font-size: 6.6pt; gap: 1mm 3mm; }
+.j-exc li { padding: 1.6mm 2mm; margin-bottom: 1.4mm; font-size: 7.6pt; break-inside: avoid; }
+.j-auditlist { grid-template-columns: 1fr; gap: 1.6mm; }
+.j-auditlist dd { font-size: 7.6pt; }
+.j-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.4mm; overflow: visible; padding: 0; }
+.j-card, .j-gapcard { break-inside: avoid; }
+.j-card.sel { box-shadow: none; border-color: var(--line); }
+.j-cardfoot { grid-template-columns: 13mm 1fr; gap: 1.6mm; padding: 1.4mm; }
+.j-crop { width: 13mm; height: 9.75mm; }
+.j-cardfoot div { font-size: 6.6pt; line-height: 1.25; }
+.j-cardfoot b.mono { font-size: 7pt; }
+.j-wide .j-simtag { font-size: 5.4pt; left: 1mm; bottom: 1mm; }
+.j-box { border-width: 1.2pt; }
+.j-gapcard { padding: 2mm; font-size: 6.8pt; }
+.j-foot { margin-top: 3mm; padding-top: 1.6mm; font-size: 6.6pt; }
+/* page 1 must hold the whole timeline */
+.j-foot { display: none; }
+.j-head { grid-template-columns: 62mm 1fr; }
+.j-id { white-space: nowrap; }
+.j-subject { grid-template-columns: 58mm 1fr; gap: 4mm; }
+.j-shots { grid-template-columns: 28mm 28mm; }
+.j-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 3.5mm; }
+.j-field { padding: 0.8mm 0; }
+.j-field dd small { display: block; margin-left: 0; font-size: 6.6pt; }
+.j-field .j-pass { margin-left: 0; font-size: 6.8pt; }
+.j-table td small { display: none; }
+.c-w { width: 25mm; } .c-d { width: 13mm; } .c-c { width: 13mm; } .c-t { width: 14mm; }
+.j-table th { letter-spacing: 0.04em; }
+.j-table td { padding: 0.7mm 1.2mm; }
+.j-thumb img { width: 9.6mm; height: 7.2mm; }
+/* images are on the sightings page; the timeline prints as text */
+.j-thumb img { display: none; }
+.j-table .j-thumb { padding: 0; font-size: 0; }
+col.c-i { width: 0; }
+.c-e { width: auto; } .c-o { width: 30%; } .c-s { width: 17mm; }
+.j-shots { grid-template-columns: 25mm 25mm; }
+.j-subject { grid-template-columns: 52mm 1fr; }
+/* page 3: inspection findings (flat picture with pins) and, when opened, the driver card */
+.j-doc { grid-template-areas: "head head" "subject subject" "totals totals" "timeline timeline" "map exc" "map audit" "sight sight" "insp insp" "driver driver" "foot foot"; }
+#inspection { grid-area: insp; break-before: page; }
+#driver { grid-area: driver; break-inside: avoid; }
+#driver:not(:has(.d-card.open)) { display: none; }
+.i-wrap { grid-template-columns: 1fr 64mm; border-color: var(--line); }
+.i-view { height: auto; background: #eef2f6; }
+.i-canvas, .i-pins, .i-leaders, .i-bar, .i-tip, .i-loading { display: none !important; }
+.i-note { position: static; max-width: none; padding: 1.4mm 2mm; font-size: 6.6pt; }
+.i-print { display: block; width: 100%; }
+.i-cards { max-height: none; overflow: visible; }
+.i-cardshead { padding: 1.6mm 2mm; font-size: 6.6pt; }
+.i-card { padding: 1.8mm 2mm; break-inside: avoid; }
+.i-card.open { background: none; border-left-color: transparent; }
+.i-card:not(.open) .i-more { display: grid; }
+.i-card header b { font-size: 7.8pt; }
+.i-num { width: 4.4mm; height: 4.4mm; font-size: 6.8pt; }
+.i-card dl { margin: 1mm 0 0 6mm; gap: 0.6mm; }
+.i-card dl div { grid-template-columns: 17mm minmax(0, 1fr); font-size: 7pt; gap: 1.4mm; }
+.i-card dt { font-size: 5.8pt; }
+.d-sum { padding: 2mm 3mm; grid-template-columns: 14mm 1fr; }
+.d-act { display: none; }
+.d-photo svg { width: 12mm; height: 12mm; }
+.d-lead p { font-size: 7.6pt; }
+.d-body { padding: 1mm 3mm 3mm; gap: 5mm; }
+.d-block h3 { font-size: 6.6pt; margin: 2mm 0 1.4mm; }
+.d-name { font-size: 10pt; }
+.d-fields div, .d-table, .d-notes { font-size: 7.4pt; }
+.d-fields div { grid-template-columns: 30mm 1fr; padding: 0.8mm 0; }
+.d-table td, .d-table th { padding: 0.6mm 1.2mm; }
+.d-notes li { padding: 1mm 2mm; }
+/* page 1 tighter: confidence on the source line, smaller subject */
+.j-srccell b { display: inline; margin-left: 1.2mm; }
+.c-s { width: 24mm; }
+.j-shot img { aspect-ratio: 4 / 3; }
+.j-sec { margin-top: 2.6mm; }
+.j-oprthumb { display: none; }
+/* fit: timeline on page 1, map + sightings on page 2, inspection + driver on page 3 */
+.j-subject { grid-template-columns: 50mm 1fr; gap: 3mm; }
+.j-shots { grid-template-columns: 24mm 24mm; }
+.j-fields { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 2.4mm; }
+.j-field { grid-template-columns: 1fr; }
+.j-field .j-src { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.4mm; }
+.j-field.big dd b { font-size: 10pt; }
+#totals .j-legend, #subject .j-legend { display: none; }
+.j-tile dd { font-size: 10.5pt; }
+.j-tile dd small { display: none; }
+.c-n { width: 5.5mm; } .c-t { width: 13.5mm; } .c-w { width: 23mm; } .c-d { width: 10mm; } .c-c { width: 12mm; } .c-s { width: 23mm; } .c-o { width: 25%; }
+.j-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.8mm; }
+.j-cardfoot { grid-template-columns: 1fr; }
+.j-crop { display: none; }
+.i-wrap { grid-template-columns: 1fr; }
+.i-print { aspect-ratio: 2.3 / 1; object-fit: cover; }
+.i-cards { display: grid; grid-template-columns: 1fr 1fr; border-left: 0; border-top: 1px solid var(--line); }
+.i-cardshead { grid-column: 1 / -1; }
+.i-card:nth-child(odd) { border-left: 1px solid var(--line); }
+.c-w { width: 21mm; } .c-d { width: 11.5mm; } .c-c { width: 13.5mm; }
+.j-table th { letter-spacing: 0.02em; font-size: 5.8pt; padding: 1mm 0.8mm; }
+.j-table td:nth-child(6) { white-space: nowrap; }
+.j-activity { font-size: 7pt; }

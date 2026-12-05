@@ -1,0 +1,34 @@
+/* Mock truck: the journal panel docked on the right, and the path / stops / zones layer over the scene. */
+#jpanel { position: fixed; z-index: 12; right: 10px; top: 58px; bottom: 10px; width: 380px; color: var(--ink); }
+#app[data-journal="off"] #jpanel, #app[data-journal="off"] #jm-layer { display: none; }
+#app[data-journal="on"] .dock-tab.right { display: none !important; }
+#app[data-journal="on"][data-bottom="on"] #jpanel { bottom: calc(var(--bottom) + 20px); }
+#jpanel .p-kicker { color: var(--head); }
+#jpanel .p-foot { gap: 8px; justify-content: flex-start; }
+
+#jm-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+#jm-layer .jm-path { fill: none; stroke: #e3a72b; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+#jm-layer .jm-path-under { fill: none; stroke: rgba(18, 28, 51, 0.55); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+#app[data-theme="night"] #jm-layer .jm-path-under { stroke: rgba(4, 7, 13, 0.7); }
+#jm-layer .jm-zone { fill: rgba(30, 47, 94, 0.14); stroke: #1e2f5e; stroke-width: 1.6; }
+#jm-layer .jm-zone.est { fill: rgba(30, 47, 94, 0.1); stroke-dasharray: 5 4; }
+#app[data-theme="night"] #jm-layer .jm-zone { fill: rgba(143, 217, 246, 0.12); stroke: #8fd9f6; }
+#jm-layer .jm-label { font: 600 11.5px var(--font); fill: #121c33; paint-order: stroke; stroke: rgba(251, 252, 253, 0.92); stroke-width: 3.5px; stroke-linejoin: round; }
+#jm-layer .jm-label tspan { font-weight: 400; font-size: 10.5px; fill: #4c5872; }
+#app[data-theme="night"] #jm-layer .jm-label { fill: #e6ecf5; stroke: rgba(8, 13, 24, 0.92); }
+#app[data-theme="night"] #jm-layer .jm-label tspan { fill: #a7b3c9; }
+#jm-layer .jm-mk { pointer-events: auto; cursor: pointer; }
+#jm-layer .jm-dot { fill: #fbfcfd; stroke: #1e2f5e; stroke-width: 1.6; }
+#jm-layer .jm-num { font: 600 10px var(--mono); fill: #121c33; text-anchor: middle; pointer-events: none; }
+#jm-layer .jm-mk.flag .jm-dot { fill: #e0a12b; stroke: #8a5b06; }
+#jm-layer .jm-mk.flag .jm-num { fill: #1d1404; }
+#jm-layer .jm-mk:hover .jm-dot { stroke: #2ab4e2; stroke-width: 2.6; }
+#jm-layer .jm-mk.sel .jm-dot { fill: #1e2f5e; stroke: #fff; stroke-width: 2; }
+#jm-layer .jm-mk.sel .jm-num { fill: #fff; }
+#jm-layer .jm-mk.sel.flag .jm-dot { fill: #e0a12b; stroke: #1e2f5e; }
+#jm-layer .jm-mk.sel.flag .jm-num { fill: #1d1404; }
+#jm-layer .jm-halo { fill: none; stroke: #e3a72b; stroke-width: 3; }
+#jm-layer .jm-leader { stroke: rgba(18, 28, 51, 0.6); stroke-width: 1; }
+#app[data-theme="night"] #jm-layer .jm-leader { stroke: rgba(230, 236, 245, 0.6); }
+#jm-layer .jm-truck { font: 600 10.5px var(--font); letter-spacing: 0.08em; text-transform: uppercase; fill: #1d1404; }
+#jm-layer .jm-truckbg { fill: #e3a72b; }

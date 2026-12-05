@@ -1,0 +1,465 @@
+{
+ "notes": {
+  "paint": "every vehicle's body colour is the material named 'paint'; recolour it per vehicle (amber for the followed one)",
+  "lamps": "veh-headlights, veh-rear-lights and veh-marker-lights (amber) are emissive",
+  "shiny": "veh-chrome is polished metal; paint and veh-windows take a clear-coat and reflections well",
+  "wheels": "wheels are part of the mesh and do not turn"
+ },
+ "vehicles": [
+  {
+   "name": "sedan",
+   "kind": "rigid",
+   "group": "passenger",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "sedan.glb",
+   "size_m": [
+    4.8,
+    2.58,
+    1.84
+   ],
+   "bounds_min_m": [
+    -2.4,
+    -1.29,
+    0.0
+   ],
+   "bounds_max_m": [
+    2.4,
+    1.29,
+    1.84
+   ],
+   "triangles": 1472,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "hatchback",
+   "kind": "rigid",
+   "group": "passenger",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "hatchback.glb",
+   "size_m": [
+    4.2,
+    2.32,
+    1.65
+   ],
+   "bounds_min_m": [
+    -2.1,
+    -1.16,
+    0.0
+   ],
+   "bounds_max_m": [
+    2.1,
+    1.16,
+    1.65
+   ],
+   "triangles": 1382,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "suv",
+   "kind": "rigid",
+   "group": "passenger",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "suv.glb",
+   "size_m": [
+    4.9,
+    2.74,
+    2.23
+   ],
+   "bounds_min_m": [
+    -2.45,
+    -1.37,
+    0.0
+   ],
+   "bounds_max_m": [
+    2.45,
+    1.37,
+    2.23
+   ],
+   "triangles": 1752,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "pickup",
+   "kind": "rigid",
+   "group": "passenger",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "pickup.glb",
+   "size_m": [
+    5.6,
+    3.12,
+    2.46
+   ],
+   "bounds_min_m": [
+    -2.8,
+    -1.56,
+    0.0
+   ],
+   "bounds_max_m": [
+    2.8,
+    1.56,
+    2.46
+   ],
+   "triangles": 1662,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "van",
+   "kind": "rigid",
+   "group": "passenger",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "van.glb",
+   "size_m": [
+    5.4,
+    2.58,
+    2.48
+   ],
+   "bounds_min_m": [
+    -2.7,
+    -1.29,
+    0.0
+   ],
+   "bounds_max_m": [
+    2.7,
+    1.29,
+    2.48
+   ],
+   "triangles": 1396,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "coach",
+   "kind": "rigid",
+   "group": "passenger",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "coach.glb",
+   "size_m": [
+    12.0,
+    3.34,
+    3.74
+   ],
+   "bounds_min_m": [
+    -6.0,
+    -1.67,
+    0.0
+   ],
+   "bounds_max_m": [
+    6.0,
+    1.67,
+    3.74
+   ],
+   "triangles": 1706,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "police-suv",
+   "kind": "rigid",
+   "group": "service",
+   "origin": "ground under the middle",
+   "source": "Free Low Poly Vehicles Pack by rgsdev (CC0), repainted and rescaled",
+   "file": "police-suv.glb",
+   "size_m": [
+    4.9,
+    2.74,
+    2.2
+   ],
+   "bounds_min_m": [
+    -2.45,
+    -1.37,
+    0.0
+   ],
+   "bounds_max_m": [
+    2.45,
+    1.37,
+    2.2
+   ],
+   "triangles": 1704,
+   "materials": [
+    "paint",
+    "veh-body-black",
+    "veh-headlights",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "tractor-long-nose",
+   "kind": "tractor",
+   "group": "commercial",
+   "origin": "ground under the cab",
+   "source": "built here by script",
+   "kingpin_x_m": -2.55,
+   "front_axle_x_m": 2.78,
+   "rear_axle_x_m": -2.55,
+   "file": "tractor-long-nose.glb",
+   "size_m": [
+    3.72,
+    3.02,
+    7.78
+   ],
+   "bounds_min_m": [
+    -0.92,
+    -1.06,
+    -4.33
+   ],
+   "bounds_max_m": [
+    2.8,
+    1.96,
+    3.45
+   ],
+   "triangles": 3124,
+   "materials": [
+    "accent-gold",
+    "paint",
+    "veh-body-black",
+    "veh-chrome",
+    "veh-headlights",
+    "veh-marker-lights",
+    "veh-plate",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-trim",
+    "veh-wheels",
+    "veh-windows"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "trailer-box",
+   "kind": "trailer",
+   "group": "commercial",
+   "origin": "ground under the kingpin; couple it at the tractor's kingpin_x_m",
+   "source": "built here by script",
+   "length_m": 16.15,
+   "axle_x": -12.999999999999998,
+   "file": "trailer-box.glb",
+   "size_m": [
+    16.21,
+    4.11,
+    2.64
+   ],
+   "bounds_min_m": [
+    -2.95,
+    -0.52,
+    -2.56
+   ],
+   "bounds_max_m": [
+    13.26,
+    3.59,
+    0.08
+   ],
+   "triangles": 2496,
+   "materials": [
+    "accent-gold",
+    "paint",
+    "tape-red",
+    "tape-white",
+    "veh-body-black",
+    "veh-chrome",
+    "veh-marker-lights",
+    "veh-plate",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-trim",
+    "veh-wheels"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "trailer-flatbed-coils",
+   "kind": "trailer",
+   "group": "commercial",
+   "origin": "ground under the kingpin; couple it at the tractor's kingpin_x_m",
+   "source": "built here by script",
+   "length_m": 14.63,
+   "axle_x": -11.48,
+   "file": "trailer-flatbed-coils.glb",
+   "size_m": [
+    14.66,
+    3.14,
+    2.7
+   ],
+   "bounds_min_m": [
+    -2.93,
+    -0.52,
+    -2.59
+   ],
+   "bounds_max_m": [
+    11.73,
+    2.62,
+    0.11
+   ],
+   "triangles": 2772,
+   "materials": [
+    "load-steel",
+    "paint",
+    "tape-red",
+    "tape-white",
+    "veh-body-black",
+    "veh-chrome",
+    "veh-marker-lights",
+    "veh-plate",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-trim",
+    "veh-wheels"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "trailer-tanker",
+   "kind": "trailer",
+   "group": "commercial",
+   "origin": "ground under the kingpin; couple it at the tractor's kingpin_x_m",
+   "source": "built here by script",
+   "length_m": 13.0,
+   "axle_x": -9.85,
+   "file": "trailer-tanker.glb",
+   "size_m": [
+    12.95,
+    3.72,
+    2.62
+   ],
+   "bounds_min_m": [
+    -2.93,
+    -0.52,
+    -2.55
+   ],
+   "bounds_max_m": [
+    10.02,
+    3.2,
+    0.07
+   ],
+   "triangles": 2816,
+   "materials": [
+    "accent-gold",
+    "paint",
+    "tape-red",
+    "tape-white",
+    "veh-body-black",
+    "veh-chrome",
+    "veh-marker-lights",
+    "veh-plate",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-trim",
+    "veh-wheels"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  },
+  {
+   "name": "trailer-container",
+   "kind": "trailer",
+   "group": "commercial",
+   "origin": "ground under the kingpin; couple it at the tractor's kingpin_x_m",
+   "source": "built here by script",
+   "length_m": 12.6,
+   "axle_x": -9.45,
+   "file": "trailer-container.glb",
+   "size_m": [
+    12.63,
+    3.89,
+    2.62
+   ],
+   "bounds_min_m": [
+    -2.93,
+    -0.52,
+    -2.55
+   ],
+   "bounds_max_m": [
+    9.7,
+    3.37,
+    0.07
+   ],
+   "triangles": 2868,
+   "materials": [
+    "paint",
+    "tape-red",
+    "tape-white",
+    "veh-body-black",
+    "veh-chrome",
+    "veh-marker-lights",
+    "veh-plate",
+    "veh-rear-lights",
+    "veh-tires",
+    "veh-trim",
+    "veh-wheels"
+   ],
+   "front": "+x",
+   "up": "+z (exported as glTF +y)"
+  }
+ ]
+}

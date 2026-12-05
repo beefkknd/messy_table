@@ -1,0 +1,963 @@
+{
+ "file": "truck-inspection.glb",
+ "frame": "metres, Blender axes: front +x, left +y, up +z (the GLB is exported y-up: x, z, -y)",
+ "origin": "ground under the tractor cab",
+ "note": "shell parts are the ones to draw see-through; move_m is each part's travel when fully unpacked; doors swing on their hinge",
+ "parts": [
+  {
+   "name": "tractor_cab_interior",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    0.56,
+    -1.05,
+    1.02
+   ],
+   "bounds_max_m": [
+    1.5,
+    1.05,
+    2.05
+   ],
+   "triangles": 220
+  },
+  {
+   "name": "tractor_cab_shell",
+   "group": "tractor",
+   "shell": true,
+   "move_m": [
+    0,
+    0,
+    1.9
+   ],
+   "bounds_min_m": [
+    -0.99,
+    -1.51,
+    0.98
+   ],
+   "bounds_max_m": [
+    1.6,
+    1.51,
+    3.6
+   ],
+   "triangles": 588
+  },
+  {
+   "name": "tractor_engine",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    2.0,
+    -0.6,
+    1.0
+   ],
+   "bounds_max_m": [
+    3.62,
+    0.6,
+    1.86
+   ],
+   "triangles": 100
+  },
+  {
+   "name": "tractor_frame",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -3.78,
+    -1.24,
+    0.22
+   ],
+   "bounds_max_m": [
+    3.1,
+    1.24,
+    1.13
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "tractor_hood",
+   "group": "tractor",
+   "shell": true,
+   "move_m": [
+    1.3,
+    0,
+    0.5
+   ],
+   "bounds_min_m": [
+    1.55,
+    -1.28,
+    0.42
+   ],
+   "bounds_max_m": [
+    4.0,
+    1.28,
+    2.04
+   ],
+   "triangles": 468
+  },
+  {
+   "name": "tractor_sleeper_bunk",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -0.84,
+    -1.1,
+    1.3
+   ],
+   "bounds_max_m": [
+    0.22,
+    1.1,
+    3.05
+   ],
+   "triangles": 132
+  },
+  {
+   "name": "tractor_stacks",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    1.2
+   ],
+   "bounds_min_m": [
+    -1.08,
+    -1.23,
+    0.97
+   ],
+   "bounds_max_m": [
+    -0.88,
+    1.23,
+    3.72
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "tractor_tank_left",
+   "group": "tractor",
+   "shell": true,
+   "move_m": [
+    0,
+    1.3,
+    0
+   ],
+   "bounds_min_m": [
+    -0.75,
+    0.79,
+    0.39
+   ],
+   "bounds_max_m": [
+    1.3,
+    1.35,
+    0.94
+   ],
+   "triangles": 80
+  },
+  {
+   "name": "tractor_tank_right",
+   "group": "tractor",
+   "shell": true,
+   "move_m": [
+    0,
+    -1.3,
+    0
+   ],
+   "bounds_min_m": [
+    -0.75,
+    -1.35,
+    0.39
+   ],
+   "bounds_max_m": [
+    1.3,
+    -0.79,
+    0.94
+   ],
+   "triangles": 80
+  },
+  {
+   "name": "tractor_wheel_front_left",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0.7,
+    0
+   ],
+   "bounds_min_m": [
+    2.26,
+    0.91,
+    -0.0
+   ],
+   "bounds_max_m": [
+    3.3,
+    1.3,
+    1.04
+   ],
+   "triangles": 268
+  },
+  {
+   "name": "tractor_wheel_front_right",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    -0.7,
+    0
+   ],
+   "bounds_min_m": [
+    2.26,
+    -1.3,
+    -0.0
+   ],
+   "bounds_max_m": [
+    4.0,
+    0.25,
+    1.04
+   ],
+   "triangles": 280
+  },
+  {
+   "name": "tractor_wheels_rear_left",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    0.7,
+    0
+   ],
+   "bounds_min_m": [
+    -3.62,
+    0.62,
+    -0.0
+   ],
+   "bounds_max_m": [
+    -1.48,
+    1.31,
+    1.04
+   ],
+   "triangles": 536
+  },
+  {
+   "name": "tractor_wheels_rear_right",
+   "group": "tractor",
+   "shell": false,
+   "move_m": [
+    0,
+    -0.7,
+    0
+   ],
+   "bounds_min_m": [
+    -3.62,
+    -1.31,
+    -0.0
+   ],
+   "bounds_max_m": [
+    -1.48,
+    -0.62,
+    1.04
+   ],
+   "triangles": 536
+  },
+  {
+   "name": "trailer_door_left",
+   "group": "trailer",
+   "shell": true,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -17.89,
+    0.0,
+    1.3
+   ],
+   "bounds_max_m": [
+    -17.8,
+    1.28,
+    4.05
+   ],
+   "triangles": 52,
+   "hinge": {
+    "at_m": [
+     -17.799999999999997,
+     1.28,
+     0.0
+    ],
+    "axis": "z",
+    "open_deg": 110
+   }
+  },
+  {
+   "name": "trailer_door_right",
+   "group": "trailer",
+   "shell": true,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -17.89,
+    -1.28,
+    1.3
+   ],
+   "bounds_max_m": [
+    -17.8,
+    -0.0,
+    4.05
+   ],
+   "triangles": 52,
+   "hinge": {
+    "at_m": [
+     -17.799999999999997,
+     -1.28,
+     0.0
+    ],
+    "axis": "z",
+    "open_deg": -110
+   }
+  },
+  {
+   "name": "trailer_floor",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -17.8,
+    -1.3,
+    1.18
+   ],
+   "bounds_max_m": [
+    -1.65,
+    1.3,
+    1.3
+   ],
+   "triangles": 12
+  },
+  {
+   "name": "trailer_frame",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -17.83,
+    -1.24,
+    0.0
+   ],
+   "bounds_max_m": [
+    -2.25,
+    1.24,
+    1.18
+   ],
+   "triangles": 220
+  },
+  {
+   "name": "trailer_front_wall",
+   "group": "trailer",
+   "shell": true,
+   "move_m": [
+    0,
+    0,
+    2.3
+   ],
+   "bounds_min_m": [
+    -1.7,
+    -1.3,
+    1.3
+   ],
+   "bounds_max_m": [
+    -1.65,
+    1.3,
+    4.05
+   ],
+   "triangles": 12
+  },
+  {
+   "name": "trailer_pallet_01_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -3.2,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -2.0,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_01_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -3.2,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -2.0,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_02_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -4.82,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -3.62,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_02_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -4.82,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -3.62,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_03_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -6.44,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -5.24,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_03_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -6.44,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -5.24,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_04_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -8.06,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -6.86,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_04_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -8.06,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -6.86,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_05_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -9.68,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -8.48,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_05_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -9.68,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -8.48,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_06_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -11.3,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -10.1,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_06_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -11.3,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -10.1,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_07_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -12.92,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -11.72,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_07_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -12.92,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -11.72,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_08_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -14.54,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -13.34,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_08_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -14.54,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -13.34,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_09_l",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -16.16,
+    0.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -14.96,
+    1.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_pallet_09_r",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0,
+    0
+   ],
+   "bounds_min_m": [
+    -16.16,
+    -1.12,
+    1.3
+   ],
+   "bounds_max_m": [
+    -14.96,
+    -0.12,
+    3.08
+   ],
+   "triangles": 144
+  },
+  {
+   "name": "trailer_roof",
+   "group": "trailer",
+   "shell": true,
+   "move_m": [
+    0,
+    0,
+    2.3
+   ],
+   "bounds_min_m": [
+    -17.8,
+    -1.3,
+    4.05
+   ],
+   "bounds_max_m": [
+    -1.65,
+    1.3,
+    4.1
+   ],
+   "triangles": 12
+  },
+  {
+   "name": "trailer_spare_wheel",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    -2.4,
+    -0.2
+   ],
+   "bounds_min_m": [
+    -11.8,
+    -0.5,
+    0.57
+   ],
+   "bounds_max_m": [
+    -10.8,
+    0.5,
+    0.89
+   ],
+   "triangles": 120
+  },
+  {
+   "name": "trailer_wall_left",
+   "group": "trailer",
+   "shell": true,
+   "move_m": [
+    0,
+    2.6,
+    0
+   ],
+   "bounds_min_m": [
+    -17.8,
+    1.25,
+    1.3
+   ],
+   "bounds_max_m": [
+    -1.7,
+    1.31,
+    4.05
+   ],
+   "triangles": 24
+  },
+  {
+   "name": "trailer_wall_right",
+   "group": "trailer",
+   "shell": true,
+   "move_m": [
+    0,
+    -2.6,
+    0
+   ],
+   "bounds_min_m": [
+    -17.8,
+    -1.31,
+    1.3
+   ],
+   "bounds_max_m": [
+    -1.7,
+    -1.25,
+    4.05
+   ],
+   "triangles": 24
+  },
+  {
+   "name": "trailer_wheels_left",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    0.7,
+    0
+   ],
+   "bounds_min_m": [
+    -16.72,
+    0.62,
+    -0.0
+   ],
+   "bounds_max_m": [
+    -14.38,
+    1.31,
+    1.04
+   ],
+   "triangles": 536
+  },
+  {
+   "name": "trailer_wheels_right",
+   "group": "trailer",
+   "shell": false,
+   "move_m": [
+    0,
+    -0.7,
+    0
+   ],
+   "bounds_min_m": [
+    -16.72,
+    -1.31,
+    -0.0
+   ],
+   "bounds_max_m": [
+    -14.38,
+    -0.62,
+    1.04
+   ],
+   "triangles": 536
+  }
+ ],
+ "sample_findings": [
+  {
+   "id": 1,
+   "part": "trailer_pallet_05_l",
+   "where": "Trailer, pallet row 5, left",
+   "at": [
+    -9.08,
+    0.62,
+    3.13
+   ]
+  },
+  {
+   "id": 2,
+   "part": "trailer_floor",
+   "where": "Trailer floor, front section",
+   "at": [
+    -2.55,
+    0.0,
+    1.2999999999999998
+   ],
+   "zone": {
+    "centre": [
+     -2.65,
+     0.0,
+     1.24
+    ],
+    "size": [
+     1.8,
+     2.5,
+     0.14
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "part": "tractor_tank_right",
+   "where": "Tractor, right side tank",
+   "at": [
+    0.25,
+    -1.02,
+    0.95
+   ]
+  },
+  {
+   "id": 4,
+   "part": "tractor_sleeper_bunk",
+   "where": "Tractor, sleeper bunk",
+   "at": [
+    -0.3,
+    0.0,
+    1.66
+   ]
+  }
+ ],
+ "sample_only": "finding places are examples for the demo; what was found and with which tool is entered by an operator, not seen by cameras"
+}

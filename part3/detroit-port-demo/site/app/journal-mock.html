@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-view="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle journal · VJ-20261203-0042 · sample</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="journal/shared.css">
+<link rel="stylesheet" href="journal/journal.css">
+<link rel="stylesheet" href="journal/panel.css">
+<link rel="stylesheet" href="journal/inspect.css">
+<link rel="stylesheet" href="journal/driver.css">
+<link rel="stylesheet" href="journal/journal-print.css" media="print">
+</head>
+<body>
+<nav class="j-bar" aria-label="Mock controls">
+  <a class="j-back" href="index.html?panels=journal">← Back to site</a>
+  <b class="j-bar-name">Journal mock</b>
+  <div class="j-seg" id="view-seg" role="tablist" aria-label="View">
+    <button data-v="full" class="on" role="tab">Full journal</button><button data-v="panel" role="tab">In-app panel</button>
+  </div>
+  <div class="j-seg" id="theme-seg" aria-label="Theme">
+    <button data-v="day" class="on">Day</button><button data-v="night">Night</button>
+  </div>
+  <span class="j-bar-note">Mock truck · sample data</span>
+</nav>
+
+<main class="j-doc" id="doc">
+  <header class="j-head" id="head"></header>
+  <section class="j-sec" id="subject" aria-labelledby="h-subject"></section>
+  <section class="j-sec" id="totals" aria-labelledby="h-totals"></section>
+  <div class="j-tl-map">
+    <section class="j-sec j-timeline" id="timeline" aria-labelledby="h-timeline"></section>
+    <section class="j-sec j-map" id="map" aria-labelledby="h-map"></section>
+  </div>
+  <section class="j-sec" id="sightings" aria-labelledby="h-sightings"></section>
+  <section class="j-sec j-inspect" id="inspection" aria-labelledby="h-inspection"></section>
+  <section class="j-sec j-driver" id="driver" aria-labelledby="h-driver"></section>
+  <div class="j-two">
+    <section class="j-sec" id="exceptions" aria-labelledby="h-exceptions"></section>
+    <section class="j-sec" id="audit" aria-labelledby="h-audit"></section>
+  </div>
+  <footer class="j-foot">SAMPLE DATA. Invented plate, carrier, container and times; pictures are renders of the port's 3D model from estimated pole cameras, not camera footage.</footer>
+</main>
+
+<div class="p-stage" id="panel-view" hidden>
+  <img class="p-backdrop" src="../preview/clean-default-day.jpg" alt="">
+  <aside class="p-panel" id="panel" aria-label="Vehicle journal panel"></aside>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/node_modules/three/build/three.module.js",
+  "three/addons/": "./vendor/node_modules/three/examples/jsm/"
+} }
+</script>
+<script type="module" src="journal/journal.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* Components shared by the journal page and the app's mock-truck panel. Night rules match [data-theme] on <html>
+   (journal page) or on #app (app). The #app block gives the app the few colours the journal page defines itself. */
+#app { --sheet: #fbfcfd; --soft: #eef1f5; --head: var(--navy); --sel: rgba(227, 167, 43, 0.16);
+  --review: #b9790f; --review-bg: rgba(224, 161, 43, 0.13); --review-line: rgba(224, 161, 43, 0.7); }
+#app[data-theme="night"] { --sheet: #0f1726; --soft: #131d30; --head: var(--sky); --sel: rgba(227, 167, 43, 0.18);
+  --review: #f0c771; --review-bg: rgba(224, 161, 43, 0.14); --review-line: rgba(224, 161, 43, 0.6); }
+.j-sample { display: inline-block; padding: 3px 8px; border: 1px solid var(--gold); color: #8a6212; background: rgba(227, 167, 43, 0.12);
+  font: 600 10px var(--font); letter-spacing: 0.14em; text-transform: uppercase; border-radius: 2px; }
+[data-theme="night"] .j-sample { color: #f0c771; }
+.j-pass { display: inline-block; margin-left: 8px; color: var(--ok); font-weight: 600; font-size: 11.5px; }
+.j-zones { display: flex; gap: 2px; margin-top: 12px; }
+.j-zseg { min-width: 74px; }
+.j-zbar { position: relative; display: block; height: 10px; background: var(--deep); overflow: hidden; }
+.z-approach .j-zbar { background: var(--sky); } .z-queue .j-zbar { background: var(--cyan); } .z-primary .j-zbar { background: var(--ocean); }
+.z-secondary .j-zbar { background: var(--deep); } .z-exit .j-zbar { background: var(--navy); }
+[data-theme="night"] .z-exit .j-zbar { background: var(--ice); }
+.j-unseen, .j-unseen-key { position: absolute; right: 0; top: 0; bottom: 0;
+  background: repeating-linear-gradient(45deg, var(--sheet) 0 2px, transparent 2px 5px); opacity: 0.85; }
+.j-unseen { left: auto; }
+.j-unseen-key { position: relative; display: inline-block; width: 22px; height: 9px; vertical-align: -1px; background-color: var(--deep); }
+.j-zseg b { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.j-zseg em { display: block; font: 500 11.5px var(--mono); font-style: normal; color: var(--muted); }
+.j-review { display: inline-block; padding: 0 5px; border: 1px solid var(--review-line); background: var(--review-bg); color: var(--review);
+  font: 600 9.5px var(--font); letter-spacing: 0.08em; text-transform: uppercase; border-radius: 2px; white-space: nowrap; vertical-align: 1px; }
+.j-btn { padding: 7px 14px; border: 1px solid var(--line); background: var(--sheet); border-radius: 3px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.j-btn:hover { border-color: var(--cyan); }
+.j-btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+[data-theme="night"] .j-btn.primary { background: #16324f; border-color: var(--ocean); color: var(--ice); }
+.j-btn.small { padding: 4px 9px; font-size: 10px; }
+.j-oprthumb { display: inline-grid; place-items: center; width: 56px; height: 42px; border: 1px solid var(--navy); background: var(--navy); color: #fff; font: 600 10px var(--mono); letter-spacing: 0.08em; }
+.p-list .j-oprthumb { width: 40px; height: 30px; font-size: 8.5px; }
