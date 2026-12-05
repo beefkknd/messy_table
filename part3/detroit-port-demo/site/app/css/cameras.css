@@ -41,3 +41,7 @@
 .cw-tile.held video { filter: brightness(0.7); }
 .cam-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #a7b3c9; font-size: 12px; letter-spacing: 0.04em; }
 .cam-note { margin: 0; height: 24px; box-sizing: border-box; padding: 5px 10px 0; font-size: 10.5px; color: var(--muted); letter-spacing: 0.02em; }
+
+/* a camera clicked on the map that is already on the wall */
+.cw-tile.flash { animation: cw-flash 0.9s ease-out; }
+@keyframes cw-flash { from { box-shadow: inset 0 0 0 3px var(--cyan); } to { box-shadow: inset 0 0 0 3px transparent; } }

@@ -60,12 +60,15 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
   // Wall shapes with no empty cell: columns, rows and whether the newest tile spans 2 by 2 (a bigger 16:9 tile).
   const SHAPES = { 1: [1, 1, 0], 2: [2, 1, 0], 3: [1, 3, 0], 4: [2, 2, 0], 5: [4, 2, 1], 6: [3, 2, 0], 7: [5, 2, 1], 8: [4, 2, 0], 9: [3, 3, 0], 10: [5, 2, 0] };
   const GAP = 4, PAD = 8, HEAD = 36, FOOT = 24;
-  let expanded = false, newest = null;
+  let expanded = false, newest = null, restored = false;
+  // The wall outlives page loads in this tab (the dossier and back): same cameras, same order, same size.
+  const MEMORY = 'port-camera-wall';
 
   // Size the cells so the wall fits its box (normal, or twice that when expanded, as far as the window allows) and hugs
   // its tiles exactly; every tile keeps the film's 16:9.
   function layout() {
     const n = tiles.size;
+    remember();
     panelEl.hidden = !n;
     panelEl.querySelector('.cw-count').textContent = `${n} camera${n === 1 ? '' : 's'}`;
     for (const b of layer.querySelectorAll('.cam-mk')) b.classList.toggle('on', tiles.has(+b.dataset.k));
@@ -172,12 +175,15 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
     <div class="cw-grid"></div><p class="cam-note">Sample footage · another site · mirrored</p>`;
   layout();
 
+  // The wall closes only by his own hand (a tile's ✕, Close all). A camera already on the wall is pointed out, not closed.
   layer.addEventListener('click', (e) => {
     const b = e.target.closest('.cam-mk');
     if (!b) return;
-    const k = +b.dataset.k;
-    if (tiles.has(k)) remove(k);
-    else footageReady.then(() => add(k));
+    const k = +b.dataset.k, t = tiles.get(k);
+    if (!t) return footageReady.then(() => add(k));
+    t.el.classList.remove('flash');
+    void t.el.offsetWidth;
+    t.el.classList.add('flash');
   });
   panelEl.addEventListener('click', (e) => {
     if (e.target.closest('.cw-all')) return stop();
@@ -191,15 +197,35 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
     if (e.target.closest('.cw-x')) return remove(k);
     if (e.target.closest('.cw-play, video')) setPlaying(k, !tiles.get(k).wantPlay);
   });
-  window.addEventListener('keydown', (e) => e.key === 'Escape' && stop());
+
+  function remember() {
+    if (!restored) return; // until the saved wall is back, an empty wall must not overwrite it
+    try {
+      sessionStorage.setItem(MEMORY, JSON.stringify({ keys: [...tiles.keys()], expanded }));
+    } catch {
+      /* a convenience */
+    }
+  }
+  Promise.all([ready, footageReady]).then(() => {
+    let m = null;
+    try {
+      m = JSON.parse(sessionStorage.getItem(MEMORY) || 'null');
+    } catch {
+      m = null;
+    }
+    restored = true;
+    if (!m || !Array.isArray(m.keys)) return;
+    expanded = !!m.expanded;
+    for (const k of m.keys) if (Number.isInteger(k) && list[k]) add(k);
+    remember();
+  });
 
   return {
     ready,
     sync() {
       const on = shown();
       group.visible = on;
-      layer.hidden = !on;
-      if (!on) stop();
+      layer.hidden = !on; // the marks follow the menu; the wall does not
     },
     update() {
       if (layer.hidden || !list.length) return;
