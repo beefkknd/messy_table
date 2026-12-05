@@ -155,10 +155,40 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     else mover.flyToPoint(s.x, s.y, 120);
   }
 
+  // A row click raises that event's flag and keeps it up (a second click lowers it); the camera moves only when the
+  // spot is out of view, and keeps its distance so the flag reads.
+  function pinRow(i) {
+    const s = data?.stops.find((x) => x.i === i);
+    if (!s || !spread) return;
+    const p = project(s.x, s.y, 0), st = spread.measure();
+    const inView = p.ok && p.x > st.x0 && p.x < st.x1 && p.y > st.y0 && p.y < st.y1;
+    const d = camera.position.distanceTo(controls.target), dist = inView || mapView.mode === '2d' ? d : Math.min(900, Math.max(260, d));
+    const up = spread.pin(i, undefined, dist);
+    panel?.markPins(spread.pins);
+    if (!up) return;
+    sel = i;
+    panel?.select(i);
+    placeTruck(s);
+    if (inView) return;
+    if (mapView.mode === '2d') mapView.centreOn(s.x, s.y);
+    else mover.flyToPoint(s.x, s.y, dist);
+  }
+
   function makeSpread() {
     spread = createSpread({
       layer: cardLayer, stage, scene, panelEl, mapView, stops: data.stops,
       onOpen: (i) => select(i, 'card'),
+      onDetail: (i) => (location.href = `journal-mock.html?from=site${i != null ? `&sel=${i}` : ''}`),
+      onUnpin: () => panel?.markPins(spread.pins),
+      // a grown flag needs dy more pixels below it: ease the view so the scene moves up by that much
+      onRoom: (dy) => {
+        const W = stage.canvas.clientWidth, H = stage.canvas.clientHeight;
+        const a = groundAt(W / 2, H / 2), b = groundAt(W / 2, H / 2 + dy);
+        if (!a || !b) return;
+        const shift = b.sub(a);
+        if (mapView.mode === '2d') return mapView.centreOn(controls.target.x + shift.x, -(controls.target.z + shift.z));
+        mover.fly(camera.position.clone().add(shift).toArray(), controls.target.clone().add(shift).toArray(), camera.fov);
+      },
       fly: (p, dist) => {
         if (mapView.mode === '2d') return mapView.centreOn(p.x, -p.z, dist);
         const off = camera.position.clone().sub(controls.target).setLength(dist);
@@ -254,6 +284,10 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
   }
 
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  function groundAt(px, py) {
+    ray.setFromCamera(new THREE.Vector2((px / stage.canvas.clientWidth) * 2 - 1, 1 - (py / stage.canvas.clientHeight) * 2), camera);
+    return ray.ray.intersectPlane(plane, new THREE.Vector3());
+  }
   function frameVisit() {
     if (mapView.mode === '2d') return mapView.centreOn(FRAME.x, FRAME.y, 7600);
     mover.fly([FRAME.x - 380, 1050, -FRAME.y + 820], [FRAME.x + 10, 0, -FRAME.y - 40], 42);
@@ -267,10 +301,9 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
     if (!on) return;
     panel = renderPanel(panelEl, {
       kicker: 'Mock truck',
-      onOpen: () => (location.href = 'journal-mock.html?from=site'),
-      onInspect: () => (location.href = 'journal-mock.html?from=site&inspect=full'),
+      onDetail: () => (location.href = 'journal-mock.html?from=site'),
       onClose: () => ui.setItem('journal', false),
-      onRow: (i) => select(i, 'panel'),
+      onRow: (i) => pinRow(i),
       onSpread: () => setSpread(spread?.mode !== 'map'),
       onHover: (i) => spread?.peek(i),
     });
@@ -303,12 +336,14 @@ export function createJournalMock({ stage, scene, mover, mapView, ui, fleet, sit
 
   // the layer is redrawn every frame, so a click (down and up on one node) would miss: act on pointerdown.
   // Spread, a road mark opens its event's card as its board does.
+  // A road mark always brings up its event's flag: raised if it is down (main view), grown once it is up.
   layer.addEventListener('pointerdown', (e) => {
     const g = e.target.closest('.jm-mk');
-    if (!g) return;
-    if (spread?.mode !== 'map') return select(+g.dataset.i, 'map');
-    spread.setOpen(+g.dataset.i);
-    select(+g.dataset.i, 'card');
+    if (!g || !spread) return;
+    const i = +g.dataset.i;
+    if (spread.mode !== 'map' && !spread.pins.has(i)) return pinRow(i);
+    if (spread.openI !== i) spread.setOpen(i);
+    select(i, 'card');
   });
   // hover ties a road mark and its board, in both directions
   window.addEventListener('pointermove', (e) => {

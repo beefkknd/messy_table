@@ -247,7 +247,6 @@ async function boot() {
   // markers and cards over the scene pass the wheel through, so zooming works with the pointer on them
   for (const id of ['jm-layer', 'jm-cards', 'cam-layer', 'pub-layer', 'tags']) {
     document.getElementById(id).addEventListener('wheel', (e) => {
-      if (e.target.closest('.sp-card.open')) return;
       e.preventDefault();
       stage.canvas.dispatchEvent(new WheelEvent('wheel', e));
     }, { passive: false });
@@ -422,8 +421,26 @@ async function boot() {
       simStats.render(closedLanes);
     }
   }
+  // ?fps: a small frame-rate readout for checking load (for example the camera wall) on the real machine
+  if (new URLSearchParams(location.search).has('fps')) {
+    const meter = Object.assign(document.createElement('div'), { className: 'fps-meter' });
+    document.body.append(meter);
+    let n = 0, worst = 0, last = performance.now(), t0 = last;
+    const tick = (now) => {
+      n++;
+      worst = Math.max(worst, now - last);
+      last = now;
+      if (now - t0 >= 1000) {
+        meter.textContent = `${Math.round((n * 1000) / (now - t0))} fps · worst ${Math.round(worst)} ms · ${__port.cams.playing} playing`;
+        n = worst = 0;
+        t0 = now;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   loop();
-  window.__port = { stage, traffic, labels, plaza, app, ui, fleet, data, picker, mapView, daylight, live };
+  window.__port = { stage, traffic, labels, plaza, app, ui, fleet, data, picker, mapView, daylight, live, cams };
 }
 
 boot().catch((e) => {

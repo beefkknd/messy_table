@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Port of Entry Operations</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="img/port-icon.png">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/fullscreen.css">
@@ -26,7 +26,7 @@
 <div id="app" data-mode="3d" data-left="on" data-right="on" data-bottom="on">
   <header class="topbar">
     <div class="brand">
-      <svg class="emblem" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 7v11c0 8.5-6 14.5-14 17C8 32.5 2 26.5 2 18V7z" fill="#1e2f5e"/><path d="M16 4.5 27 9.2V18c0 6.8-4.6 11.7-11 13.9C9.6 29.7 5 24.8 5 18V9.2z" fill="none" stroke="#e3a72b" stroke-width="1.4"/><rect x="9" y="13" width="14" height="2.6" fill="#e3a72b"/><rect x="9" y="18" width="14" height="2.6" fill="#fff"/></svg>
+      <img class="emblem" src="img/port-icon.png" alt="">
       <div><b id="site-name">Port of entry</b><small id="site-sub">Loading site data…</small></div>
     </div>
     <div class="seg" id="mode" role="tablist">
@@ -44,22 +44,25 @@
       <span class="chip stub" id="stub-chip" hidden title="The real site files were not found; showing development stand-in data">Dev stub data</span>
       <button class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" title="Controls and panels">☰</button>
       <div class="menu" id="menu" hidden>
-        <h6>Controls</h6>
-        <button data-item="viewctl"><b>View</b><small>3D / map · saved views · orbit / fly</small></button>
-        <button data-item="timectl"><b>Time of day</b><small>Now · morning · noon · dusk · night</small></button>
-        <button data-item="trafficctl"><b>Traffic</b><small>pause · speed · volume · CBP lanes · follow</small></button>
-        <h6>Panels</h6>
-        <button data-item="left"><b>Live status</b><small>CBP border wait data</small></button>
-        <button data-item="places"><b>Places</b><small>landmarks near the port</small></button>
-        <button data-item="labels"><b>Labels</b><small>cameras, poles, lanes · export</small></button>
-        <button data-item="bottom"><b>Simulated stats</b><small>tiles and queue strip</small></button>
-        <button data-item="radar"><b>Radar</b><small>corner minimap</small></button>
         <h6>Journal</h6>
         <button data-item="journal"><b>Mock truck</b><small>sample visit · journal and inspection</small></button>
-        <button data-item="cams"><b>Cameras</b><small>pole cameras · sample footage</small></button>
-        <h6>Screen</h6>
-        <button data-act="clean"><b>Clean view / restore</b><kbd>H</kbd></button>
-        <button data-act="full"><b>Full screen</b><kbd>F</kbd></button>
+        <button data-item="cams"><b>Cameras</b><small>pole cameras · sample footage · video wall</small></button>
+        <button class="menu-more-btn" id="menu-more-btn" data-act="more" type="button" aria-expanded="false"><b>+</b><small>more controls and panels</small></button>
+        <div class="menu-more" id="menu-more" hidden>
+          <h6>Controls</h6>
+          <button data-item="viewctl"><b>View</b><small>3D / map · saved views · orbit / fly</small></button>
+          <button data-item="timectl"><b>Time of day</b><small>Now · morning · noon · dusk · night</small></button>
+          <button data-item="trafficctl"><b>Traffic</b><small>pause · speed · volume · CBP lanes · follow</small></button>
+          <h6>Panels</h6>
+          <button data-item="left"><b>Live status</b><small>CBP border wait data</small></button>
+          <button data-item="places"><b>Places</b><small>landmarks near the port</small></button>
+          <button data-item="labels"><b>Labels</b><small>cameras, poles, lanes · export</small></button>
+          <button data-item="bottom"><b>Simulated stats</b><small>tiles and queue strip</small></button>
+          <button data-item="radar"><b>Radar</b><small>corner minimap</small></button>
+          <h6>Screen</h6>
+          <button data-act="clean"><b>Clean view / restore</b><kbd>H</kbd></button>
+          <button data-act="full"><b>Full screen</b><kbd>F</kbd></button>
+        </div>
       </div>
     </div>
   </header>
@@ -76,7 +79,7 @@
     <aside class="cam-panel" id="cam-panel" hidden aria-label="Camera footage"></aside>
     <div id="tags"></div>
 
-    <nav class="panel views" id="views"><h6>Camera</h6>
+    <nav class="panel views" id="views"><h6>Camera <button class="panel-x" type="button" data-close="viewctl" aria-label="Close the view controls" title="Close">✕</button></h6>
       <div class="seg small" id="nav-mode"><button data-v="orbit" class="on" title="Drag to pan, right-drag to orbit">Orbit</button><button data-v="fly" title="Game controls (V)">Fly · WASD</button></div>
       <h6 class="gap">Views</h6></nav>
 
@@ -91,6 +94,7 @@
       <button id="follow-cam" class="toggle" hidden title="Camera follows the vehicle">Camera: follow</button>
       <button id="follow-stop" hidden>Stop</button>
       <span class="chip sim" title="Vehicles are generated by a simulation, not observed">Simulated</span>
+      <button class="panel-x" type="button" data-close="trafficctl" aria-label="Close the traffic controls" title="Close">✕</button>
     </footer>
 
     <canvas id="radar" title="Click to move there"></canvas>
@@ -101,7 +105,7 @@
   </main>
 
   <aside class="panel side" id="side">
-    <div class="tabs"><button data-tab="places" class="on">Places</button><button data-tab="labels">Labels</button></div>
+    <div class="tabs"><button data-tab="places" class="on">Places</button><button data-tab="labels">Labels</button><button class="panel-x" type="button" data-close="right" aria-label="Close places and labels" title="Close">✕</button></div>
     <section data-pane="places" class="pane on">
       <div class="row between"><span class="muted" id="places-note">Everyday places near the port</span>
         <div class="seg small" id="place-sort"><button data-v="rank" class="on">Rank</button><button data-v="distance">Distance</button></div></div>

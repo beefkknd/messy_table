@@ -3,7 +3,9 @@
   "kind": "tractor unit with box semi-trailer (DAF cab, three-axle trailer)",
   "colour": "cab blue with red and white diagonal stripes; trailer plain white",
   "trailer": true,
-  "note": "Tall plain white box trailer with twin rear doors; little lettering. Footage borrowed from another site and mirrored left to right."
+  "note": "Tall plain white box trailer with twin rear doors; little lettering. Footage borrowed from another site and mirrored left to right.",
+  "clip": "shots/truck.mp4",
+  "clip_seconds": 13.53
  },
  "shots": [
   {

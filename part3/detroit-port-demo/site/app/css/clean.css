@@ -59,3 +59,26 @@
 .night-btn:hover, .night-btn:focus-visible { border-color: var(--cyan); color: var(--ink); outline: none; }
 .night-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 #app[data-theme="night"] .night-btn.on { background: #16324f; border-color: var(--sky); color: var(--ice); }
+
+/* Every panel closes in place with a quiet ×. */
+.panel-x { flex: 0 0 auto; width: 22px; height: 22px; margin-left: 6px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; line-height: 22px;
+  text-align: center; cursor: pointer; border-radius: 3px; opacity: 0.75; }
+.panel-x:hover, .panel-x:focus-visible { opacity: 1; color: var(--ink); background: rgba(42, 180, 226, 0.12); outline: none; }
+.grouphead .panel-x { margin-left: 8px; }
+.grouphead .chip { margin-left: auto; }
+.tabs .panel-x { flex: 0 0 auto; width: 36px; height: auto; margin: 0; border-bottom: 2px solid transparent !important; border-radius: 0; }
+.views h6:first-child { display: flex; align-items: center; justify-content: space-between; }
+.views h6 .panel-x { width: 18px; height: 18px; line-height: 18px; margin: -4px -4px 0 0; }
+
+/* The menu opens folded to the demo items; + shows the rest. */
+.menu .menu-more-btn { grid-template-columns: auto 1fr; padding-left: 8px; margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 3px 3px; }
+.menu .menu-more-btn::before { display: none; }
+.menu .menu-more-btn b { grid-row: 1; grid-column: 1; width: 18px; font: 600 15px var(--mono); line-height: 1; color: var(--cyan); }
+.menu .menu-more-btn small { grid-row: 1; grid-column: 2; }
+.menu-more { display: flex; flex-direction: column; gap: 2px; }
+.menu-more[hidden] { display: none; }
+.traffic .panel-x { position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; margin: 0; line-height: 18px; font-size: 10px; opacity: 1;
+  background: var(--sheet, #fbfcfd); border: 1px solid var(--line); border-radius: 50%; }
+
+.fps-meter { position: fixed; z-index: 40; left: 50%; top: 60px; transform: translateX(-50%); padding: 3px 8px; font: 500 11px var(--mono); color: #e6ecf5;
+  background: rgba(8, 13, 24, 0.75); border-radius: 2px; pointer-events: none; }

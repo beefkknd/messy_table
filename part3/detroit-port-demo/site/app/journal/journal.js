@@ -5,7 +5,7 @@ import { createMap } from './map.js';
 import { renderPanel } from './panel.js';
 import { createInspection } from './inspect.js';
 import { createDriver } from './driver.js';
-import { footageReady, closeUp, closeUpNote, subjectFields, hasShots } from './footage.js';
+import { footageReady, closeUp, closeUpNote, subjectFields, hasShots, clipHtml, startClips } from './footage.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -214,17 +214,80 @@ function downloadCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// A section folded to its heading line with a + (inspection findings, driver); the heading or + opens it.
+function foldable(section) {
+  const h = section.querySelector('h2');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'j-fold';
+  h.prepend(btn);
+  const set = (open) => {
+    section.classList.toggle('j-folded', !open);
+    btn.textContent = open ? '−' : '+';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', `${open ? 'Fold' : 'Open'} ${h.textContent.replace(/^[+−]/, '').trim().split(/\s{2,}/)[0]}`);
+  };
+  h.addEventListener('click', (e) => {
+    if (e.target.closest('a, input, button:not(.j-fold)')) return;
+    set(section.classList.contains('j-folded'));
+  });
+  set(false);
+  return { open: () => set(true), get isOpen() { return !section.classList.contains('j-folded'); } };
+}
+
+// Under the site plan: the selected event's replay clip, or the "no video" mark.
+function showMapClip(i) {
+  const box = $('#map-clip');
+  if (!box) return;
+  const r = rows[i];
+  box.innerHTML = r ? `<p class="j-mapclip-h"><b class="mono">#${r.n}</b> ${esc(r.event)} <span class="mono">${r.t}</span></p>${clipHtml(r.still, { opr: r.opr, cam: r.cam })}` : '';
+  startClips(box);
+}
+
 export function select(i, from) {
   if (i == null || Number.isNaN(i) || !rows[i] || rows[i].gap) return;
   state.sel = i;
+  showMapClip(i);
   for (const el of document.querySelectorAll('[data-i]')) el.classList.toggle('sel', +el.dataset.i === i);
   const r = rows[i];
   for (const el of document.querySelectorAll('.j-card')) el.classList.toggle('cam', el.querySelector('b.mono')?.textContent === r.cam);
   map?.select(i);
   const row = document.querySelector(`#timeline tr[data-i="${i}"]`);
   if (from === 'inspect') return row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  if (from !== 'table' && row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  if (from !== 'map' && from !== 'table') document.querySelector('#map').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  requestAnimationFrame(() => reveal(from === 'table' || from === 'url' ? row : null));
+}
+
+// Bring the site plan and the replay under it into view together, moving no more than needed and keeping the clicked
+// row in view when that still fits; if the window is too short, the replay stays whole and the plan gives way at the top.
+let glide = null;
+function reveal(row, pass = 0) {
+  const top = ($('.j-bar')?.getBoundingClientRect().bottom ?? 0) + 8, bottom = innerHeight - 8;
+  const a = $('#map .j-mapbox')?.getBoundingClientRect(), b = $('#map-clip')?.getBoundingClientRect();
+  if (!a || !b) return;
+  // scroll offsets d (added to scrollY) that keep [a.top, b.bottom] on screen; when too tall, the replay wins
+  let lo = b.bottom - bottom, hi = a.top - top;
+  // the plan's column is sticky: once stuck it rides along until its container (timeline beside it) runs out
+  const sec = $('#map'), box = sec.parentElement.getBoundingClientRect(), sTop = parseFloat(getComputedStyle(sec).top);
+  if (getComputedStyle(sec).position === 'sticky' && b.bottom - a.top <= bottom - top) {
+    hi = Math.max(hi, box.bottom - (sTop + sec.getBoundingClientRect().height) - 0);
+  }
+  if (lo > hi) hi = lo;
+  let d = Math.min(hi, Math.max(lo, 0));
+  if (row) {
+    const r = row.getBoundingClientRect();
+    const rlo = Math.max(lo, r.bottom - bottom), rhi = Math.min(hi, r.top - top);
+    if (rlo <= rhi) d = Math.min(rhi, Math.max(rlo, 0));
+  }
+  if (Math.abs(d) < 2) return;
+  cancelAnimationFrame(glide);
+  const from = scrollY, to = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, from + d)), t0 = performance.now(), T = 420;
+  const step = (now) => {
+    const u = Math.min(1, (now - t0) / T), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    window.scrollTo(0, from + (to - from) * e);
+    if (u < 1) glide = requestAnimationFrame(step);
+    else if (pass < 1) requestAnimationFrame(() => reveal(row, pass + 1)); // a sticky column can settle elsewhere once
+  };
+  glide = requestAnimationFrame(step);
 }
 
 function setView(v) {
@@ -261,13 +324,21 @@ async function boot() {
     onRow: (i) => select(i, 'inspect'),
   });
   const drv = createDriver($('#driver'), { getRef: () => $('#ref').value.trim(), focusRef: () => $('#ref').focus(), log });
+  // both start folded to one line; the driver's own guard rails apply once it is opened
+  const inspFold = foldable($('#inspection')), drvFold = foldable($('#driver'));
+  const openInspection = () => {
+    inspFold.open();
+    inspection.full(true);
+  };
   $('#timeline').addEventListener('click', (e) => {
     if (!e.target.closest('[data-open-inspect]')) return;
     e.preventDefault();
-    inspection.full(true);
+    openInspection();
   });
+  $('#subject').addEventListener('click', (e) => e.target.closest('.d-jump') && drvFold.open());
   map = createMap($('#map'), { pathData, meta, rows, cameras }, (i) => select(i, 'map'));
-  renderPanel($('#panel'), { meta, onOpen: () => setView('full') });
+  $('#map').insertAdjacentHTML('beforeend', '<div class="j-mapclip" id="map-clip"><p class="j-legend">Select an event to replay its part of the visit.</p></div>');
+  renderPanel($('#panel'), { meta });
   sha256(timelineCsv()).then((h) => {
     state.hash = h;
     $('#hash').textContent = h ? `sha256 ${h.slice(0, 16)}…` : 'unavailable (no secure context)';
@@ -282,7 +353,7 @@ async function boot() {
   if (q.has('ref')) $('#ref').value = q.get('ref'), $('#ref').dispatchEvent(new Event('input'));
   if (q.get('driver') === 'open' && $('#ref').value) $('#driver [data-act="open"]').click();
   if (q.has('sel')) select(+q.get('sel'), 'url');
-  if (q.get('inspect') === 'full') inspection.ready.then(() => inspection.full(true));
+  if (q.get('inspect') === 'full') inspection.ready.then(openInspection);
   window.__journal = { select, rows, timelineCsv, events, state, inspection, drv };
 }
 

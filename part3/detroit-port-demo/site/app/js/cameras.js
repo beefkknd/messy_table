@@ -1,6 +1,6 @@
 // The journal's pole cameras on the site: a slim pole and camera head in the scene (positions estimated, as in the
-// journal stills), a quiet plate standing over each head (a board, boards.js; flat on the map), and a compact player
-// for sample footage.
+// journal stills), a quiet plate standing over each head (a board, boards.js; flat on the map), and a wall of players
+// for sample footage, one tile per camera clicked.
 // Shown with the mock truck, or on their own from the menu (layout item `cams`).
 import * as THREE from 'three';
 import { cameras as CAMS } from '../journal/sample-journal.js';
@@ -31,7 +31,7 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
   group.visible = false;
   scene.add(group);
   const v = new THREE.Vector3();
-  let list = [], playing = null;
+  let list = [];
 
   async function load() {
     const r = await fetch('journal/img/stills-meta.json');
@@ -50,40 +50,147 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
     return root.dataset.cams === 'on' || root.dataset.journal === 'on';
   }
 
-  function play(k) {
-    const c = list[k];
-    if (!c) return;
-    playing = k;
-    for (const b of layer.querySelectorAll('.cam-mk')) b.classList.toggle('on', +b.dataset.k === k);
-    const all = clips(), clip = all.length ? all[k % all.length] : null;
-    panelEl.innerHTML = `<header><b class="mono">${c.id}</b><span>${esc(c.name)}</span><button class="cam-x" type="button" aria-label="Close footage" title="Close (Esc)">✕</button></header>
-      <div class="cam-frame">${clip ? `<video muted loop playsinline autoplay preload="auto" poster="${clipUrl(clip, 'poster') || ''}" src="${clipUrl(clip)}"></video>` : '<p class="cam-none">No footage in this copy</p>'}</div>
-      <p class="cam-note">Sample footage · another site · mirrored</p>`;
-    panelEl.hidden = false;
-    const vid = panelEl.querySelector('video');
-    if (vid) {
-      vid.addEventListener('error', () => (panelEl.querySelector('.cam-frame').innerHTML = '<p class="cam-none">No footage in this copy</p>'), { once: true });
-      vid.play?.().catch(() => {});
+  // The video wall: each camera clicked adds a tile; at most maxPlaying play at once (the rest hold their poster with a
+  // play mark), tiles not on screen and every tile while the tab is hidden are paused. Clips are shared out by index.
+  const tiles = new Map(); // camera index -> { el, video, wantPlay, seen }
+  const playing = []; // camera indexes in play order, oldest first
+  let maxPlaying = 6; // tiles playing at once, the rest hold their poster
+  panelEl.classList.add('cam-wall');
+
+  // Wall shapes with no empty cell: columns, rows and whether the newest tile spans 2 by 2 (a bigger 16:9 tile).
+  const SHAPES = { 1: [1, 1, 0], 2: [2, 1, 0], 3: [1, 3, 0], 4: [2, 2, 0], 5: [4, 2, 1], 6: [3, 2, 0], 7: [5, 2, 1], 8: [4, 2, 0], 9: [3, 3, 0], 10: [5, 2, 0] };
+  const GAP = 4, PAD = 8, HEAD = 36, FOOT = 24;
+  let expanded = false, newest = null;
+
+  // Size the cells so the wall fits its box (normal, or twice that when expanded, as far as the window allows) and hugs
+  // its tiles exactly; every tile keeps the film's 16:9.
+  function layout() {
+    const n = tiles.size;
+    panelEl.hidden = !n;
+    panelEl.querySelector('.cw-count').textContent = `${n} camera${n === 1 ? '' : 's'}`;
+    for (const b of layer.querySelectorAll('.cam-mk')) b.classList.toggle('on', tiles.has(+b.dataset.k));
+    const btn = panelEl.querySelector('.cw-grow');
+    btn.textContent = expanded ? 'Normal size' : 'Expand';
+    btn.setAttribute('aria-pressed', String(expanded));
+    if (!n) return;
+    const [C, R, big] = SHAPES[Math.min(n, 10)] || [Math.ceil(Math.sqrt(n)), Math.ceil(n / Math.ceil(Math.sqrt(n))), 0];
+    const jp = document.getElementById('jpanel'), right = jp && getComputedStyle(jp).display !== 'none' ? jp.getBoundingClientRect().left : innerWidth - 24; // clear of the edge tab
+    const left = panelEl.getBoundingClientRect().left || 10;
+    const bottom = parseFloat(getComputedStyle(panelEl).bottom) || 12;
+    const roomW = right - left - 16 - 2 * PAD - (C - 1) * GAP, roomH = innerHeight - 68 - bottom - HEAD - FOOT - (R - 1) * GAP;
+    const k = expanded ? 2 : 1;
+    const wantW = Math.min(760 * k, roomW + (C - 1) * GAP) - (C - 1) * GAP, wantH = Math.min(440 * k, roomH);
+    // never narrower than its head line needs (a single column of three would otherwise squeeze it)
+    const cw = Math.max(80, Math.ceil((300 - (C - 1) * GAP) / C), Math.floor(Math.min(wantW / C, ((wantH / R) * 16) / 9, 300 * k)));
+    const ch = Math.round((cw * 9) / 16);
+    panelEl.style.setProperty('--cols', String(C));
+    panelEl.style.setProperty('--cw', `${cw}px`);
+    panelEl.style.setProperty('--ch', `${ch}px`);
+    panelEl.style.width = `${C * cw + (C - 1) * GAP + 2 * PAD}px`;
+    const bigK = big ? (tiles.has(newest) ? newest : [...tiles.keys()].at(-1)) : null;
+    for (const [key, t] of tiles) {
+      t.el.classList.toggle('big', key === bigK);
+      t.el.style.order = key === bigK ? '-1' : '';
     }
   }
+  window.addEventListener('resize', () => tiles.size && layout());
 
-  function stop() {
-    if (playing == null) return;
-    playing = null;
-    panelEl.querySelector('video')?.pause();
-    panelEl.hidden = true;
-    panelEl.innerHTML = '';
-    for (const b of layer.querySelectorAll('.cam-mk.on')) b.classList.remove('on');
+  function setPlaying(k, on) {
+    const t = tiles.get(k);
+    if (!t?.video) return;
+    const at = playing.indexOf(k);
+    if (on) {
+      if (at < 0) playing.push(k);
+      while (playing.length > maxPlaying) hold(playing[0]);
+    } else if (at >= 0) playing.splice(at, 1);
+    t.wantPlay = on;
+    t.el.classList.toggle('held', !on);
+    sync(k);
   }
+  function hold(k) {
+    setPlaying(k, false);
+  }
+  // a tile plays only when wanted, on screen and the tab visible
+  function sync(k) {
+    const t = tiles.get(k);
+    if (!t?.video) return;
+    const run = t.wantPlay && t.seen && !document.hidden;
+    if (run) {
+      if (t.video.preload !== 'auto') {
+        t.video.preload = 'auto';
+        t.video.src = t.src;
+      }
+      t.video.play?.().catch(() => {});
+    } else t.video.pause();
+  }
+  const seenObs = new IntersectionObserver((list) => {
+    for (const e of list) {
+      const k = +e.target.dataset.k, t = tiles.get(k);
+      if (!t) continue;
+      t.seen = e.isIntersecting;
+      sync(k);
+    }
+  }, { threshold: 0.15 });
+  document.addEventListener('visibilitychange', () => tiles.forEach((_, k) => sync(k)));
+
+  function add(k) {
+    const c = list[k];
+    if (!c || tiles.has(k)) return;
+    const all = clips(), clip = all.length ? all[k % all.length] : null;
+    const el = document.createElement('figure');
+    el.className = 'cw-tile';
+    el.dataset.k = k;
+    el.innerHTML = `<figcaption><b class="mono">${c.id}</b><span>${esc(c.name)}</span><button class="cw-x" type="button" aria-label="Close ${c.id}" title="Close">✕</button></figcaption>
+      <div class="cam-frame">${clip ? `<video muted loop playsinline preload="none" poster="${clipUrl(clip, 'poster') || ''}"></video><button class="cw-play" type="button" aria-label="Play ${c.id}">▶</button>` : '<p class="cam-none">No footage in this copy</p>'}</div>`;
+    panelEl.querySelector('.cw-grid').append(el);
+    const video = el.querySelector('video');
+    const t = { el, video, src: clip ? clipUrl(clip) : null, wantPlay: false, seen: true };
+    tiles.set(k, t);
+    newest = k;
+    if (video) video.addEventListener('error', () => (el.querySelector('.cam-frame').innerHTML = '<p class="cam-none">No footage in this copy</p>'), { once: true });
+    seenObs.observe(el);
+    layout();
+    setPlaying(k, true);
+  }
+
+  function remove(k) {
+    const t = tiles.get(k);
+    if (!t) return;
+    setPlaying(k, false);
+    seenObs.unobserve(t.el);
+    t.video?.removeAttribute('src');
+    t.video?.load();
+    t.el.remove();
+    tiles.delete(k);
+    layout();
+  }
+  function stop() {
+    for (const k of [...tiles.keys()]) remove(k);
+  }
+
+  panelEl.innerHTML = `<header class="cw-head"><b>Camera wall</b><span class="cw-count"></span><button class="cw-grow j-btn small" type="button" aria-pressed="false">Expand</button><button class="cw-all j-btn small" type="button">Close all</button></header>
+    <div class="cw-grid"></div><p class="cam-note">Sample footage · another site · mirrored</p>`;
+  layout();
 
   layer.addEventListener('click', (e) => {
     const b = e.target.closest('.cam-mk');
     if (!b) return;
     const k = +b.dataset.k;
-    if (k === playing) stop();
-    else footageReady.then(() => play(k));
+    if (tiles.has(k)) remove(k);
+    else footageReady.then(() => add(k));
   });
-  panelEl.addEventListener('click', (e) => e.target.closest('.cam-x') && stop());
+  panelEl.addEventListener('click', (e) => {
+    if (e.target.closest('.cw-all')) return stop();
+    if (e.target.closest('.cw-grow')) {
+      expanded = !expanded;
+      return layout();
+    }
+    const tile = e.target.closest('.cw-tile');
+    if (!tile) return;
+    const k = +tile.dataset.k;
+    if (e.target.closest('.cw-x')) return remove(k);
+    if (e.target.closest('.cw-play, video')) setPlaying(k, !tiles.get(k).wantPlay);
+  });
   window.addEventListener('keydown', (e) => e.key === 'Escape' && stop());
 
   return {
@@ -108,8 +215,18 @@ export function createCameras({ scene, stage, mapView, root, layer, panelEl }) {
         marks[k].style.visibility = off ? 'hidden' : '';
       }
     },
-    play,
+    add,
+    remove,
     stop,
+    get playing() {
+      return playing.length;
+    },
+    get maxPlaying() {
+      return maxPlaying;
+    },
+    set maxPlaying(n) {
+      maxPlaying = Math.max(1, n | 0);
+    },
     get list() {
       return list;
     },

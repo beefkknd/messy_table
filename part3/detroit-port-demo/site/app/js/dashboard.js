@@ -40,7 +40,7 @@ export function renderLive(el, state, { nowHour, linked }) {
   const tag = state.source === 'live' ? '<span class="chip live">Live · CBP</span>' : state.source === 'saved' ? '<span class="chip saved">Saved reading · CBP</span>' : '<span class="chip off">No data</span>';
   const when = state.source === 'saved' && state.fetchedAt ? `Saved ${state.fetchedAt.toLocaleString('en-US', { timeZone: 'America/Detroit', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '';
   const updated = c?.cars.updated || c?.trucks.updated;
-  el.innerHTML = `<header class="grouphead"><h5>Live border status</h5>${tag}</header>
+  el.innerHTML = `<header class="grouphead"><h5>Live border status</h5>${tag}<button class="panel-x" type="button" data-close="left" aria-label="Close the live panel" title="Close">✕</button></header>
     ${!c ? `<div class="tile">${NR}</div>` : `
     <div class="tile status ${c.status && /open/i.test(c.status) ? 'ok' : 'warn'}"><h6>Port status</h6><div class="big">${show(esc(c.status))}</div>
       <div class="sub">CBP update: <b>${updated ? esc(updated) : NR}</b>${when ? `<br>${esc(when)}` : ''}</div></div>
@@ -79,7 +79,7 @@ export function createSimStats(el, traffic, site) {
         const n = q.get(l.id) || 0, shut = closed?.has(l.id);
         return `<i class="${l.group}${shut ? ' shut' : ''}" title="${l.group} lane ${l.number}: ${shut ? 'closed' : `${n} queued`}" style="height:${shut ? 100 : 6 + (94 * n) / maxQ}%"></i>`;
       }).join('');
-      el.innerHTML = `<header class="grouphead"><h5>Simulated traffic</h5><span class="chip sim">Simulated</span></header>
+      el.innerHTML = `<header class="grouphead"><h5>Simulated traffic</h5><span class="chip sim">Simulated</span><button class="panel-x" type="button" data-close="bottom" aria-label="Close the stats" title="Close">✕</button></header>
         <div class="tiles">
           <div class="tile"><h6>On site</h6><div class="big">${st.passenger + st.commercial}</div><div class="sub">${st.passenger} cars · ${st.commercial} trucks</div></div>
           <div class="tile"><h6>Through / hour</h6><div class="big">${per('passenger')}<small> / </small>${per('commercial')}</div><div class="sub">cars / trucks · last ${Math.round(win / 60)} sim min</div></div>

@@ -1,13 +1,14 @@
 // The journal as a narrow side panel: shown in the mock page and docked in the app for the mock truck.
-// Options: kicker text, onOpen (full journal), onInspect, onClose, onRow (rows become selectable),
-// onSpread (adds the Spread on map / Back to list button; the panel folds to its head while spread) and onHover.
+// Options: kicker text, onOpen (adds an Open full journal footer), onInspect, onClose, onRow (rows become selectable),
+// onSpread (adds the Spread on map / Back to list button; the panel folds to its head while spread), onDetail (adds a
+// Detail button beside it) and onHover.
 import { journal, subject } from './sample-journal.js';
 import { rows, totals, fmtDur } from './model.js';
 import { closeUp, subjectFields } from './footage.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export function renderPanel(root, { onOpen, onInspect, onClose, onRow, onSpread, onHover, kicker = 'Vehicle journal' }) {
+export function renderPanel(root, { onOpen, onInspect, onClose, onRow, onSpread, onDetail, onHover, kicker = 'Vehicle journal' }) {
   const f = Object.fromEntries(subjectFields().map((x) => [x.k, x]));
   const t = totals;
   const item = (r, i) => r.gap
@@ -25,7 +26,7 @@ export function renderPanel(root, { onOpen, onInspect, onClose, onRow, onSpread,
         <span>${esc(f['Vehicle class'].v)}</span><span>${esc([f.Colour.v, f.Colour.sub].filter(Boolean).join(', '))}</span></div>
     </div>
     ${onSpread ? `<div class="p-spreadbar"><span class="p-count"><b>${rows.filter((r) => !r.gap).length} events</b>${t.exceptions ? ` · <span class="warn">${t.exceptions} to review</span>` : ''}</span>
-      <button type="button" class="j-btn primary p-spreadbtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14V3.5M3 3.5h8l-2 2.5 2 2.5H3"/></svg><span>Spread on map</span></button></div>` : ''}
+      <span class="p-spreadacts">${onDetail ? '<button type="button" class="j-btn small p-detailbtn" title="The full dossier of this truck">Detail</button>' : ''}<button type="button" class="j-btn small primary p-spreadbtn" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14V3.5M3 3.5h8l-2 2.5 2 2.5H3"/></svg><span>Spread on map</span></button></span></div>` : ''}
     <dl class="p-facts">
       <div><dt>Trailer</dt><dd class="mono">${esc(f['Trailer plate'].v)}</dd></div>
       <div><dt>Trailer unit</dt><dd class="mono">${esc(f['Trailer unit'].v)}</dd></div>
@@ -40,16 +41,17 @@ export function renderPanel(root, { onOpen, onInspect, onClose, onRow, onSpread,
     <p class="p-zones">${t.zones.map((z) => `${z.name} <b class="mono">${fmtDur(z.sec)}</b>`).join(' · ')}</p>
     <h6 class="p-h">Timeline <small>${esc(journal.date)} · ${esc(journal.tz)}</small></h6>
     <div class="p-listwrap"><ol class="p-list${onRow ? ' pick' : ''}">${rows.map(item).join('')}</ol></div>
-    <footer class="p-foot">
+    ${onOpen ? `<footer class="p-foot">
       <button class="j-btn primary" type="button" data-act="open">Open full journal</button>
       ${onInspect ? '<button class="j-btn" type="button" data-act="inspect">Inspection view</button>' : `<span>${esc(journal.id)}</span>`}
-    </footer>`;
+    </footer>` : ''}`;
   root.onclick = (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'open') return onOpen?.();
     if (act === 'inspect') return onInspect?.();
     if (e.target.closest('.p-x')) return onClose?.();
     if (e.target.closest('.p-spreadbtn')) return onSpread?.();
+    if (e.target.closest('.p-detailbtn')) return onDetail?.();
     const li = e.target.closest('li[data-i]');
     if (li && onRow) onRow(+li.dataset.i);
   };
@@ -82,6 +84,10 @@ export function renderPanel(root, { onOpen, onInspect, onClose, onRow, onSpread,
       root.querySelector('.p-count b').textContent = `${rows.filter((r) => !r.gap).length} events${on ? ' on the map' : ''}`;
       root.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 340, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }).finished
         .then(() => root.classList.remove('folding'), () => {});
+    },
+    // rows whose flags are pinned up on the map
+    markPins(set) {
+      for (const li of list.querySelectorAll('li[data-i]')) li.classList.toggle('pinned', set.has(+li.dataset.i));
     },
     select(i) {
       for (const li of root.querySelectorAll('li[data-i]')) li.classList.toggle('sel', +li.dataset.i === i);

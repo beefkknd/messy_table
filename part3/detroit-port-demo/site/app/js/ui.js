@@ -193,6 +193,15 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
     const b = e.target.closest('button');
     if (!b) return;
     const k = b.dataset.item;
+    if (b.dataset.act === 'more') {
+      // the menu opens folded to the two demo items; + shows the rest and folds them again
+      const more = $('#menu-more'), open = more.hidden;
+      more.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('b').textContent = open ? '−' : '+';
+      b.querySelector('small').textContent = open ? 'fewer' : 'more controls and panels';
+      return placeMenu();
+    }
     // tick-box items stay open so several can be set at once; the journal and the screen actions close the menu
     if (k === 'journal' || b.dataset.act) showMenu(false);
     if (k === 'places' || k === 'labels') openSideTab(k);
@@ -201,6 +210,13 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
     else if (b.dataset.act === 'full') toggleFullscreen();
   });
   for (const b of document.querySelectorAll('.dock-tab[data-panel]')) b.onclick = () => setItem(b.dataset.panel, true);
+  // every panel closes in place with its own ×; pointerdown, since the stats strip re-renders twice a second
+  document.addEventListener('pointerdown', (e) => {
+    const x = e.target.closest('.panel-x[data-close]');
+    if (!x || e.button !== 0) return;
+    e.preventDefault();
+    setItem(x.dataset.close, false);
+  });
   window.addEventListener('resize', relayout);
   seg($('#speed'), (v) => (state.speed = +v));
   seg($('#density'), (v) => (traffic.cfg.density = +v));

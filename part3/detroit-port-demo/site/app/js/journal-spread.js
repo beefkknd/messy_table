@@ -1,10 +1,11 @@
 // Spread view for the mock truck: the visit's events as flags planted in the scene. Each flag is a pole standing near
 // its events with their boards stacked on top (DOM boards drawn through the camera's perspective, see boards.js) and a
 // ground line from each event's spot to the pole. Flags are planted once, from the view they spread into, so they stay
-// put while the camera moves; a flag out of view becomes a dot on the screen edge pointing to it.
+// put while the camera moves; a flag out of view becomes a dot on the screen edge pointing to it. In the list, a hovered
+// row peeks its flag and a clicked row pins it up (several at once) until the row or the flag's own close lowers it.
 import * as THREE from 'three';
 import { rows } from '../journal/model.js';
-import { closeUp, siteStill, closeUpNote } from '../journal/footage.js';
+import { closeUp, siteStill, clipHtml, startClips } from '../journal/footage.js';
 import { boardFrame, boardQuad, quadMatrix, quadBox, toScreen, pxPerMetre } from './boards.js';
 
 const BW = 280, BH = 80, GAP = 6; // board layout size, px
@@ -13,32 +14,34 @@ const MIN_W = 170, MAX_S = 2.2; // smallest board width (px) and largest scale o
 const POLE_PX = 48; // pole height when planted, screen px
 const LINK = 90; // anchors closer than this (px) share a pole
 const PER_POLE = 4; // a bigger group is split, in event order, over neighbouring poles
-const OPEN_W = 300, OMEGA = 9, RISE = 0.45;
+const OPEN_W = 320, OMEGA = 9, RISE = 0.45;
 const SVG = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const ease = (x) => x * x * (3 - 2 * x);
 const Y = new THREE.Vector3(0, 1, 0);
 
+// A board is the flag's one element: a head line (picture, number, time, title, ✕) and, when grown, a body below it.
 function boardHtml(r) {
   const thumb = r.still ? `<img class="fl-shot" src="${closeUp(r.still)}" alt="">` : '<span class="fl-shot j-oprthumb">OPR</span>';
-  return `${thumb}<span class="fl-txt"><span class="fl-top"><b class="p-n">${r.n}</b><span class="mono">${r.t}</span>${r.flag ? '<em class="j-review">Review</em>' : ''}</span><span class="fl-ev">${esc(r.event)}</span></span>`;
+  return `<div class="fl-head">${thumb}<span class="fl-txt"><span class="fl-top"><b class="p-n">${r.n}</b><span class="mono">${r.t}</span>${r.flag ? '<em class="j-review">Review</em>' : ''}</span><span class="fl-ev">${esc(r.event)}</span></span>
+    <button class="fl-x" type="button" aria-label="Close" title="Close">✕</button></div>`;
 }
 
-function openHtml(r) {
+function bodyHtml(r) {
   const src = r.opr ? 'Entered by operator' : `${esc(r.src)} <b class="mono">${r.conf != null ? r.conf.toFixed(2) : ''}</b>`;
-  return `<div class="sp-open"><span class="sp-top"><b class="p-n">${r.n}</b><span class="mono">${r.t}${r.until ? `–${r.until}` : ''}</span>${r.flag ? '<em class="j-review">Review</em>' : ''}<button class="sp-x" type="button" aria-label="Close event">✕</button></span>
-    <b class="sp-title">${esc(r.event)}</b>
-    ${r.still ? `<figure class="sp-big"><img src="${closeUp(r.still)}" alt="Close-up of the truck"><figcaption>${closeUpNote()}</figcaption></figure>` : ''}
+  return `<div class="sp-body">
+    ${clipHtml(r.still, { opr: r.opr, cam: r.cam })}
     <div class="sp-where">${r.still ? `<figure><img src="${siteStill(r.still)}" alt="Where on the site"><figcaption>Where on the site · simulated view</figcaption></figure>` : '<span class="j-oprthumb">OPR</span>'}
-      <dl><div><dt>Place</dt><dd>${esc(r.where)}</dd></div><div><dt>Camera</dt><dd class="mono">${r.cam || 'entered by operator'}</dd></div><div><dt>Source</dt><dd>${src}</dd></div></dl></div>
-    ${r.flag || r.note ? `<p class="sp-note${r.flag ? ' flag' : ''}">${esc(r.flag || r.note)}</p>` : ''}</div>`;
+      <dl><div><dt>Place</dt><dd>${esc(r.where)}${r.until ? ` <span class="mono">${r.t}–${r.until}</span>` : ''}</dd></div><div><dt>Camera</dt><dd class="mono">${r.cam || 'entered by operator'}</dd></div><div><dt>Source</dt><dd>${src}</dd></div></dl></div>
+    ${r.flag || r.note ? `<p class="sp-note${r.flag ? ' flag' : ''}">${esc(r.flag || r.note)}</p>` : ''}
+    <div class="sp-acts"><button class="j-btn small primary sp-detail" type="button">Detail</button><small>full dossier at this event</small></div></div>`;
 }
 
 const area = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + 10) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + 10);
 const outside = (a, s) => (a.x1 - a.x0) * (a.y1 - a.y0) - area(a, { x0: s.x0 + 10, y0: s.y0 + 10, x1: s.x1 - 10, y1: s.y1 - 10 });
 
 // stops: [{ i, n, flag, x, y }] in site metres. fly(point, dist) moves the camera to look at a world point.
-export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onOpen, fly }) {
+export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onOpen, onDetail, onUnpin, onRoom, fly }) {
   const { camera } = stage;
   const stageEl = document.getElementById('stage');
   const svg = document.createElementNS(SVG, 'svg');
@@ -50,7 +53,8 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
   scene.add(poles);
   const ray = new THREE.Raycaster(), ground0 = new THREE.Plane(Y, 0), ndc = new THREE.Vector2(), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
   const byI = new Map(stops.map((s) => [s.i, s]));
-  let flags = [], mode = 'list', openI = null, open = null, pendingSince = 0, safe = null, peekI = null, stamp = 0, hotI = null;
+  let flags = [], mode = 'list', openI = null, grow = null, pendingSince = 0, safe = null, peekI = null, stamp = 0, hotI = null;
+  const pins = new Set();
   const rest = { key: '', still: 0, moved: false };
   const hotLine = document.createElementNS(SVG, 'line');
   hotLine.classList.add('fl-tie');
@@ -102,7 +106,14 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     const n = f.members.length;
     for (let j = 0; j < n; j++) {
       const b = base.clone().addScaledVector(frame.u, j * (BH + GAP) * me * g);
-      quads[n - 1 - j] = boardQuad(b, BW * me, BH * me * Math.max(0.05, g), frame, camera, W, H);
+      const el = f.boards?.[n - 1 - j];
+      if (grow && el && el === grow.el && grow.h) {
+        // the grown board: its top edge stays put and the element (full height) hangs down from it, at least layout size
+        const top = b.clone().addScaledVector(frame.u, BH * me * g);
+        const kt = pxPerMetre(top, camera, H);
+        const mg = kt ? Math.min(Math.max(me, 1 / kt), MAX_S / kt) : me;
+        quads[n - 1 - j] = boardQuad(top.clone().addScaledVector(frame.u, -grow.h * mg), BW * mg, grow.h * mg, frame, camera, W, H);
+      } else quads[n - 1 - j] = boardQuad(b, BW * me, BH * me * Math.max(0.05, g), frame, camera, W, H);
     }
     return { quads, me, base, hp, g };
   }
@@ -116,11 +127,11 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     return p ? { x0: Math.min(b.x0, p.x - 4), y0: b.y0, x1: Math.max(b.x1, p.x + 4), y1: Math.max(b.y1, p.y + 4) } : null;
   }
 
-  function makeFlag(members, peek = false) {
-    const f = { members, peek, foot: null, goal: null, m: 1, mGoal: 1, hp: 1, grow: 0, growGoal: 0, delay: 0, boards: [], lines: [], dot: null, on: false, id: ++stamp };
+  function makeFlag(members, peek = false, pin = false) {
+    const f = { members, peek, pin, foot: null, goal: null, m: 1, mGoal: 1, hp: 1, grow: 0, growGoal: 0, delay: 0, boards: [], lines: [], dot: null, on: false, id: ++stamp };
     for (const i of members) {
       const r = rows[i], el = document.createElement('div');
-      el.className = `fl-board${r.flag ? ' flag' : ''}${peek ? ' peek' : ''}`;
+      el.className = `fl-board${r.flag ? ' flag' : ''}${peek ? ' peek' : ''}${pin ? ' pin' : ''}`;
       el.dataset.i = i;
       el.innerHTML = boardHtml(r);
       layer.append(el);
@@ -144,6 +155,10 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
   }
 
   function dropFlag(f) {
+    if (grow && f.boards.includes(grow.el)) {
+      if (openI === grow.i) openI = null;
+      grow = null;
+    }
     f.boards.forEach((el) => el.remove());
     f.lines.forEach((l) => l.remove());
     f.dot.remove();
@@ -277,12 +292,13 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
       pendingSince = 0;
       plant();
     }
-    if (!flags.length && !open) return;
+    if (!flags.length) return;
     const [W, H] = size();
     const s = safe || measure();
     const frame = boardFrame(camera, tilt());
     const dots = [];
-    let n = 0, tie = null;
+    let n = 0, tie = null, grown_box = null;
+    if (grow && !grow.h) grow.h = grow.el.offsetHeight; // the grown element's full height, layout px
     const kk = Math.exp(-OMEGA * 0.6 * dt);
     for (const f of [...flags]) {
       if (f.delay > 0) f.delay -= dt;
@@ -299,14 +315,16 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
       let shown = 0;
       const depth = -f.foot.clone().applyMatrix4(camera.matrixWorldInverse).z;
       f.boards.forEach((el, j) => {
-        const q = geo.quads[j], mat = q && quadMatrix(BW, BH, q);
+        const grown = grow && el === grow.el && grow.h;
+        const q = geo.quads[j], mat = q && quadMatrix(BW, grown ? grow.h : BH, q);
         const box = q && quadBox(q);
         const vis = mat && box.x1 > 0 && box.x0 < W && box.y1 > 0 && box.y0 < H;
         if (vis) {
           shown++;
           el.style.transform = mat;
-          el.style.zIndex = String(Math.max(1, 100000 - Math.round(depth)));
+          el.style.zIndex = String(grown ? 140000 : Math.max(1, 100000 - Math.round(depth)));
         }
+        if (grown) grown_box = box;
         el.style.visibility = vis && geo.g > 0.02 ? '' : 'hidden';
         el.style.opacity = String(Math.min(1, geo.g * 1.6).toFixed(3));
         el.classList.toggle('sel', +el.dataset.i === openI);
@@ -354,7 +372,7 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
       hotLine.setAttribute('x2', (bl.x + (br.x - bl.x) * t).toFixed(1));
       hotLine.setAttribute('y2', (bl.y + (br.y - bl.y) * t).toFixed(1));
     }
-    if (open) placeOpen(dt, W, H, s);
+    animateGrow(dt, grown_box, s);
     // when the view comes to rest after a move, nudge any flag left hidden behind the folded head
     const key = camera.matrixWorld.elements.map((x) => x.toFixed(2)).join();
     if (key !== rest.key) Object.assign(rest, { key, still: 0, moved: true });
@@ -381,40 +399,55 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     }
   }
 
-  // An opened event comes forward as a flat, full-size card beside its board.
-  function placeOpen(dt, W, H, s) {
-    const f = flags.find((x) => x.members.includes(openI));
-    const j = f ? f.members.indexOf(openI) : -1;
-    const q = j >= 0 && f.boards[j].style.visibility !== 'hidden' ? geometry(f, boardFrame(camera, tilt()), W, H).quads[j] : null;
-    const b = q ? quadBox(q) : null;
-    const h = open.el.offsetHeight;
-    let tx = (s.x0 + s.x1) / 2 - OPEN_W / 2, ty = (s.y0 + s.y1) / 2 - h / 2;
-    if (b) {
-      tx = b.x1 + 18 + OPEN_W < s.x1 ? b.x1 + 18 : b.x0 - 18 - OPEN_W;
-      ty = b.y0 - 10;
+  // The grown flag unfolds (clip from the head line down) and folds back the same way; if it would run off the bottom,
+  // the camera eases up once (onRoom) instead.
+  function animateGrow(dt, box, s) {
+    if (!grow) return;
+    grow.g += ((grow.closing ? 0 : 1) - grow.g) * (1 - Math.exp(-OMEGA * dt));
+    if (grow.closing && grow.g < 0.02) return collapse();
+    const e = grow.g * grow.g * (3 - 2 * grow.g), body = grow.h - BH;
+    grow.el.style.clipPath = `inset(0 0 ${((1 - e) * body).toFixed(1)}px 0)`;
+    if (box && !grow.closing && !grow.roomed && grow.g > 0.3 && box.y1 > s.y1 - 6) {
+      grow.roomed = true;
+      onRoom?.(box.y1 - (s.y1 - 6) + 12);
     }
-    const lim = s.head ? Math.max(s.y0, tx + OPEN_W > s.head.x0 ? s.head.y1 + 12 : s.y0) : s.y0;
-    tx = Math.min(s.x1 - OPEN_W, Math.max(s.x0, tx));
-    ty = Math.min(s.y1 - h, Math.max(lim, ty));
-    if (open.x == null) Object.assign(open, b ? { x: b.x0, y: b.y0, sc: (b.x1 - b.x0) / OPEN_W } : { x: tx, y: ty, sc: 0.9 });
-    const k = 1 - Math.exp(-OMEGA * dt);
-    open.x += (tx - open.x) * k;
-    open.y += (ty - open.y) * k;
-    open.sc += (1 - open.sc) * k;
-    open.el.style.transform = `translate3d(${open.x.toFixed(1)}px, ${open.y.toFixed(1)}px, 0) scale(${open.sc.toFixed(4)})`;
-    open.el.style.opacity = String(Math.min(1, 0.4 + open.sc * 0.6).toFixed(3));
   }
 
+  // back to a plain board at once
+  function collapse() {
+    if (!grow) return;
+    grow.el.querySelector('.sp-body')?.remove();
+    grow.el.classList.remove('grown');
+    grow.el.style.clipPath = '';
+    grow = null;
+  }
+
+  function boardOf(i) {
+    for (const f of flags) {
+      if (f.peek || f.growGoal === 0) continue;
+      const j = f.members.indexOf(i);
+      if (j >= 0) return f.boards[j];
+    }
+    return null;
+  }
+
+  // Grow event i's own board (null folds the grown one back); one element per event, nothing drawn beside it.
   function setOpen(i) {
-    openI = i;
-    open?.el.remove();
-    open = null;
-    if (i == null) return;
-    const el = document.createElement('div');
-    el.className = `sp-card open${rows[i].flag ? ' flag' : ''}`;
-    el.innerHTML = openHtml(rows[i]);
-    layer.append(el);
-    open = { el, x: null, y: null, sc: 1 };
+    if (i == null) {
+      if (grow) grow.closing = true;
+      openI = null;
+      return;
+    }
+    if (grow && grow.i === i && !grow.closing) return;
+    collapse();
+    const el = boardOf(i);
+    openI = el ? i : null;
+    if (!el) return;
+    el.insertAdjacentHTML('beforeend', bodyHtml(rows[i]));
+    el.classList.add('grown');
+    el.style.clipPath = `inset(0 0 calc(100% - ${BH}px) 0)`;
+    startClips(el);
+    grow = { i, el, g: 0, h: 0, closing: false, roomed: false };
   }
 
   let settled = () => true;
@@ -422,7 +455,7 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
   function spread() {
     if (mode === 'map') return;
     mode = 'map';
-    for (const f of flags.filter((x) => x.peek)) f.growGoal = 0;
+    for (const f of flags.filter((x) => x.peek || x.pin)) f.growGoal = 0;
     peekI = null;
     pendingSince = performance.now();
     measure();
@@ -437,41 +470,77 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
       f.growGoal = 0;
       f.delay = Math.min(0.25, (flags.length - k) * 0.015);
     });
+    for (const i of pins) raise(i, false, true);
   }
 
-  function peek(i) {
-    if (mode === 'map' || i === peekI) return;
-    peekI = i;
-    for (const f of flags.filter((x) => x.peek)) f.growGoal = 0;
-    if (i == null || !byI.has(i)) return;
-    const w = anchor(i), k = pxPerMetre(w, camera, size()[1]);
-    const f = makeFlag([i], true);
-    f.foot = w.clone().setY(0);
+  // One event's flag standing at its own spot, sized for the view's distance (the camera may be flying there).
+  function raise(i, peekFlag, pinFlag, dist = camera.position.distanceTo(stage.controls.target)) {
+    const [, H] = size();
+    const fpx = H / 2 / Math.tan((camera.fov * Math.PI) / 360);
+    const f = makeFlag([i], peekFlag, pinFlag);
+    f.foot = anchor(i).setY(0);
     f.goal = f.foot;
-    f.m = f.mGoal = S0 / (k || 1);
+    f.m = f.mGoal = (S0 * dist) / fpx;
     f.hp = POLE_PX * f.m;
     f.growGoal = 1;
     flags.push(f);
     measure();
   }
 
+  function peek(i) {
+    if (mode === 'map' || i === peekI) return;
+    peekI = i;
+    for (const f of flags.filter((x) => x.peek)) f.growGoal = 0;
+    if (i == null || !byI.has(i) || pins.has(i)) return;
+    raise(i, true, false);
+  }
+
+  // Pin (or, pinned already, lower) an event's flag; returns whether it is now up. `dist`: the camera distance the
+  // flag is sized for, when the camera is about to move.
+  function pin(i, on = !pins.has(i), dist) {
+    if (!byI.has(i)) return false;
+    if (on === pins.has(i)) return on;
+    for (const f of flags.filter((x) => (x.pin || x.peek) && x.members[0] === i)) f.growGoal = 0;
+    if (on) {
+      pins.add(i);
+      if (mode !== 'map') raise(i, false, true, dist);
+    } else {
+      pins.delete(i);
+      if (openI === i && mode !== 'map') setOpen(null);
+    }
+    peekI = null;
+    return on;
+  }
+
   layer.addEventListener('click', (e) => {
-    if (e.target.closest('.sp-x')) setOpen(null);
+    const el = e.target.closest('.fl-board');
+    if (!el) return;
+    const i = +el.dataset.i;
+    if (e.target.closest('.sp-detail')) return onDetail?.(i);
+    if (!e.target.closest('.fl-x')) return;
+    if (mode !== 'map' && pins.has(i)) {
+      // main view: the ✕ takes the whole flag down, grown or not
+      if (grow?.i === i) collapse();
+      openI = openI === i ? null : openI;
+      pin(i, false);
+      onUnpin?.(i);
+    } else if (grow?.i === i) setOpen(null); // spread: the ✕ folds a grown flag back
   });
-  // Boards cover much of the view, so a drag that starts on one still orbits or pans: the press goes on to the canvas
-  // (the camera controls capture the pointer from there) and only a press that barely moves opens the event.
+  // Boards cover much of the view, so a drag that starts on a board's head line still orbits or pans: the press goes on
+  // to the canvas (the camera controls capture the pointer from there) and only a press that barely moves acts: it
+  // grows a small board, or folds a grown one. Presses in a grown board's body (video, Detail) and on ✕ stay with them.
   let press = null;
   layer.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.fl-board');
-    if (!el || el.classList.contains('peek')) return;
-    press = { i: +el.dataset.i, x: e.clientX, y: e.clientY };
+    if (!el || el.classList.contains('peek') || e.target.closest('.fl-x, .sp-body')) return;
+    press = { i: +el.dataset.i, x: e.clientX, y: e.clientY, pin: el.classList.contains('pin') };
     stage.canvas.dispatchEvent(Object.assign(new PointerEvent('pointerdown', e), { fromBoard: true }));
   });
   window.addEventListener('pointerup', (e) => {
     if (!press) return;
-    const { i, x, y } = press;
+    const { i, x, y, pin: pinned } = press;
     press = null;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 5 || mode !== 'map') return;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 5 || (mode !== 'map' && !pinned)) return;
     if (i === openI) return setOpen(null);
     setOpen(i);
     onOpen(i);
@@ -484,6 +553,7 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     mode = 'list';
     pendingSince = 0;
     peekI = null;
+    pins.clear();
   }
 
   return {
@@ -514,6 +584,10 @@ export function createSpread({ layer, stage, scene, panelEl, mapView, stops, onO
     },
     get hotI() {
       return hotI;
+    },
+    pin,
+    get pins() {
+      return pins;
     },
     get count() {
       return flags.length;

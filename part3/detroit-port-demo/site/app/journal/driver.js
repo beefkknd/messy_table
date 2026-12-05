@@ -8,10 +8,11 @@ const SILHOUETTE = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64"
 export function createDriver(section, { getRef, focusRef, log }) {
   let open = false;
   const tag = (t) => `<span class="d-tag">${t}</span>`;
+  section.innerHTML = '<h2 id="h-driver">Driver <small>illustration of what could be shown · sample data</small></h2><div class="d-wrap"></div>';
+  const wrap = section.querySelector('.d-wrap');
   function render() {
     const v = driver.visits;
-    section.innerHTML = `
-      <h2 id="h-driver">Driver <small>illustration of what could be shown · sample data</small></h2>
+    wrap.innerHTML = `
       <div class="d-card${open ? ' open' : ''}">
         <div class="d-sum">
           <div class="d-photo">${SILHOUETTE}<small>No photo shown</small></div>
