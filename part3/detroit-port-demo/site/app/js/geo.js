@@ -69,9 +69,10 @@ export function pointAt(path, s, out = { x: 0, y: 0, h: 0 }) {
   return out;
 }
 
+// Signed area, positive when the points run counter-clockwise (x east, y north); callers orient outlines by it.
 export function polygonArea(pts) {
   let a = 0;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] + pts[i][0]) * (pts[j][1] - pts[i][1]);
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] + pts[i][0]) * (pts[i][1] - pts[j][1]);
   return a / 2;
 }
 

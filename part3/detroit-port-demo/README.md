@@ -27,8 +27,9 @@ Credits and licences
 - Footage (`site/app/media/sheriffhall`): frames from "Truck Spotting at Sheriffhall Roundabout, Scotland" by A&F TruckSpotting
   (YouTube, https://www.youtube.com/watch?v=uarukUaBjRA), shown for research illustration; vehicle outlines by SAM 3.
 - Border wait times: U.S. Customs and Border Protection, bwt.cbp.gov (public feed; one saved reading in `waits-snapshot.json`).
-- Cars, vans and coach: "Free Low Poly Vehicles Pack" by rgsdev (CC0), repainted and rescaled. Truck, trailers and all site models:
-  built for this demo by script in Blender.
+- Cars, vans, trucks and trailers: built for this demo by script in Blender, with proportions taken from vehicles seen in the
+  Sheriffhall footage (shape and colour only; no badges, liveries or plates). Coach and police SUV: "Free Low Poly Vehicles Pack"
+  by rgsdev (CC0), repainted and rescaled. All site models: built for this demo by script in Blender.
 - three.js 0.170.0, MIT licence (`site/app/vendor/node_modules/three/LICENSE`). IBM Plex Sans and Mono, SIL Open Font Licence
   (`site/app/vendor/fonts`).
 - Site model, data pipeline and page: built with Claude (Anthropic) under the owner's direction.

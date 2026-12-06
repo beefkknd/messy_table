@@ -4,8 +4,12 @@ import { samplePath, pointAt, rand } from './geo.js';
 
 const CELL = 3;
 const S0 = 2.2;
-const PASSENGER = [['sedan', 30], ['hatchback', 16], ['suv', 24], ['pickup', 15], ['van', 8], ['coach', 4], ['police-suv', 3]];
-const TRAILERS = [['trailer-box', 46], ['trailer-container', 22], ['trailer-flatbed-coils', 18], ['trailer-tanker', 14]];
+const PASSENGER = [['sedan', 22], ['suv', 22], ['pickup', 18], ['suv-large', 9], ['hatchback', 8], ['minivan', 7], ['van', 5], ['estate', 3], ['van-small', 3], ['coach', 2], ['police-suv', 2]];
+const TRACTORS = [['tractor-long-nose', 45], ['tractor-long-nose-daycab', 30], ['tractor-coe-daycab', 13], ['tractor-coe-sleeper', 12]];
+const TRAILERS = [['trailer-box', 40], ['trailer-container', 20], ['trailer-curtain', 16], ['trailer-flatbed-coils', 14], ['trailer-tanker', 10]];
+const RIGIDS = [['rigid-box', 70], ['rigid-tipper', 30]];
+const RIGID_SHARE = 0.15;
+const CAB_CLEARANCE = 0.3; // m between the cab back and the trailer front, coupled straight
 const CAR_PAINT = ['#f3f3f0', '#f3f3f0', '#eceeef', '#c7cacd', '#b9bdc2', '#9aa0a6', '#7d838a', '#5a6068', '#3c4047', '#1f2228', '#1f2f55', '#2c3a4f'];
 const TRUCK_PAINT = ['#1e2f5e', '#1e2f5e', '#1e2f5e', '#243a6e', '#192746', '#f2f2ef', '#c9ccd0', '#6b7079'];
 const TRAILER_PAINT = ['#1e2f5e', '#1e2f5e', '#26386a', '#f4f4f1', '#e9e9e6', '#c3c7cc', '#9ea3a9'];
@@ -53,15 +57,24 @@ export function createTraffic({ site, plaza, dims }) {
   const rnd = () => rand(seed++);
   const p = { x: 0, y: 0, h: 0 };
 
+  // Trailers whose front would reach into this tractor's cab (the long curtain-sider on a long-nose) are not coupled to it.
+  const fits = (tractor, trailer) => dims[tractor].cabBack - dims[tractor].kingpin - dims[trailer].frontX >= CAB_CLEARANCE;
+
   function makeVehicle(group, route) {
     const id = nextId++;
     if (group === 'commercial') {
-      const trailer = pick(TRAILERS, rnd());
-      const d = dims.tractor, t = dims[trailer];
+      const common = { id, group, route, paint: TRUCK_PAINT[Math.floor(rnd() * TRUCK_PAINT.length)], accel: 0.9 + rnd() * 0.3, drive: 0.9 + rnd() * 0.12, dwell: 40 + rnd() * 50 };
+      if (rnd() < RIGID_SHARE) {
+        const type = pick(RIGIDS, rnd()), d = dims[type];
+        return { ...common, type, trailer: null, rigidTruck: true, front: d.front, rear: d.rear, frontAxle: d.frontAxle, rearAxle: d.rearAxle, stopFront: 1.4 };
+      }
+      const type = pick(TRACTORS, rnd());
+      const options = TRAILERS.filter(([t]) => fits(type, t));
+      const trailer = pick(options.length ? options : TRAILERS, rnd());
+      const d = dims[type], t = dims[trailer];
       return {
-        id, group, route, type: 'tractor-long-nose', trailer, front: d.front, rear: -d.kingpin + t.rear, kingpin: d.kingpin, frontAxle: d.frontAxle, rearAxle: d.rearAxle,
-        trailerAxle: t.axle, paint: TRUCK_PAINT[Math.floor(rnd() * TRUCK_PAINT.length)], trailerPaint: TRAILER_PAINT[Math.floor(rnd() * TRAILER_PAINT.length)],
-        accel: 0.9 + rnd() * 0.3, drive: 0.9 + rnd() * 0.12, dwell: 40 + rnd() * 50, stopFront: 3.2,
+        ...common, type, trailer, front: d.front, rear: -d.kingpin + t.rear, kingpin: d.kingpin, frontAxle: d.frontAxle, rearAxle: d.rearAxle,
+        trailerAxle: t.axle, trailerPaint: TRAILER_PAINT[Math.floor(rnd() * TRAILER_PAINT.length)], stopFront: type.includes('long-nose') ? 3.2 : 1.4,
       };
     }
     const type = pick(PASSENGER, rnd());
@@ -131,7 +144,9 @@ export function createTraffic({ site, plaza, dims }) {
     return null;
   }
 
-  function spawn(group) {
+  // The arrival's vehicle is drawn once and waits for room, so long rigs are not swapped for short ones that fit sooner.
+  function spawn(arrival) {
+    const group = arrival.group;
     const options = routes.filter((r) => r.group === group && !cfg.closed.has(r.booth));
     if (!options.length) return false;
     let best = null, bestScore = Infinity;
@@ -139,7 +154,8 @@ export function createTraffic({ site, plaza, dims }) {
       const score = r.load + rnd() * 1.5;
       if (score < bestScore) { bestScore = score; best = r; }
     }
-    const v = makeVehicle(group, best);
+    const v = (arrival.v ||= makeVehicle(group, best));
+    v.route = best;
     v.s = v.rear;
     v.v = 8;
     const fake = { ...v, s: 0, front: 0 };
@@ -236,7 +252,7 @@ export function createTraffic({ site, plaza, dims }) {
       due[g] += dt * cfg.rates[g] * cfg.density * (cfg.groupShare?.[g] ?? 1) * (0.7 + rnd() * 0.6);
       while (due[g] >= 1) {
         due[g] -= 1;
-        if (arrivals.length < 8) arrivals.push(g);
+        if (arrivals.length < 8) arrivals.push({ group: g, v: null });
       }
     }
     while (arrivals.length && vehicles.length < 700 && spawn(arrivals[0])) arrivals.shift();

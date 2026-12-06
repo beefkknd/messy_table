@@ -1,13 +1,17 @@
 // The inspection plaza: lane surfaces and markings, booths with island, cabin, stop/go light and barrier,
 // a canopy row over each booth line, lane signals, and light masts.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEG } from './geo.js';
 import { FlatBuilder, flatMaterial } from './meshes.js';
 import { grainTexture } from './textures.js';
 import { KitInstances, placeMatrix, instanceEdges } from './kit.js';
 import { ASPHALT } from './surfaces.js';
+import { laneJoins, clean } from './entrance-fan.js';
 
 const LIFT = 80 * DEG;
+const TRUCK_CABIN_RAISE_M = 1.2;
+const ROOF_FADE_DEG = [16, 42], ROOF_MIN_ALPHA = 0.2; // camera looking down: canopy solid below 16°, mostly clear past 42°
 const ON_GREEN = new THREE.Color(0.25, 3.2, 0.6), ON_RED = new THREE.Color(3.4, 0.25, 0.18), OFF = new THREE.Color(0.06, 0.06, 0.06);
 
 const unit = (deg) => [Math.cos(deg * DEG), Math.sin(deg * DEG)];
@@ -139,13 +143,15 @@ function markings(scene, site, booths) {
       rightmost.add(mine.at(-1).lane.id);
     }
   }
+  const joined = laneJoins(site);
   for (const lane of site.lanes) {
     const b = byLane.get(lane.id);
     const w = b ? b.w : lane.width_m || 4;
-    (surface[lane.group] || surface.passenger).ribbon(lane.centre, w + 0.2, { owner: lane.id });
+    const s0 = joined.get(lane.id) || 0;
+    (surface[lane.group] || surface.passenger).ribbon(lane.centre, w + 0.2, { owner: lane.id }); // the paving stays; it covers the mapped road edges
     if (!b) continue;
     const near = slice(lane.centre, b.laneS - 85, b.laneS + 14);
-    const far = slice(lane.centre, 0, b.laneS - 85);
+    const far = slice(lane.centre, s0, b.laneS - 85);
     if (near.length > 1) {
       paint.ribbon(near, 0.15, { offset: b.driveW / 2 });
       paint.ribbon(near, 0.15, { offset: -b.driveW / 2 });
@@ -156,6 +162,7 @@ function markings(scene, site, booths) {
       if (rightmost.has(lane.id)) paint.ribbon(far, 0.2, { offset: -w / 2 });
     }
   }
+  entranceLanes(site, byLane, leftmost, rightmost, surface, paint);
   const numbers = [];
   for (const b of booths) {
     const [fx, fy] = unit(b.h), [rx, ry] = [fy, -fx];
@@ -188,6 +195,35 @@ function markings(scene, site, booths) {
   scene.add(yellow.build(flatMaterial(YELLOW, 10), { renderOrder: 12.5 }));
   scene.add(laneNumbers(numbers));
   return meshes;
+}
+
+const pathLength = (pts) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+
+// The traced entrance from the bridge as one marked lane, then each route's curve onto its lane marked as a lane of
+// the fan, so a vehicle stays between lines from the landing to its booth lane.
+function entranceLanes(site, byLane, leftmost, rightmost, surface, paint) {
+  for (const e of (site.junctions || []).flatMap((j) => j.entrances || [])) {
+    const routes = site.routes.filter((r) => r.group === e.group && r.entrance_m > 0);
+    if (!routes.length) continue;
+    const widths = routes.map((r) => byLane.get(r.lane_id)?.w).filter(Boolean);
+    const W = median(widths) || 4;
+    const lc = pathLength(e.centre);
+    // lines begin where the entrance leaves the bridge deck: across from the first points of its drawn edges
+    const mouth = e.left?.[0] && e.right?.[0] ? [(e.left[0][0] + e.right[0][0]) / 2, (e.left[0][1] + e.right[0][1]) / 2] : e.centre[0];
+    const road = clean(slice(e.centre, nearestOnLine(e.centre, mouth[0], mouth[1]).s, lc + 0.5));
+    (surface[e.group] || surface.passenger).ribbon(road, W + 0.2);
+    paint.ribbon(road, 0.2, { offset: W / 2 });
+    paint.ribbon(road, 0.2, { offset: -W / 2 });
+    for (const r of routes) {
+      const w = byLane.get(r.lane_id)?.w || W;
+      const fan = clean(slice(r.path, lc, r.entrance_m + 0.5));
+      if (fan.length < 2) continue;
+      (surface[e.group] || surface.passenger).ribbon(fan, w + 0.2, { owner: r.lane_id });
+      if (leftmost.has(r.lane_id)) paint.ribbon(fan, 0.2, { offset: w / 2 });
+      else paint.dashes(fan, 0.15, 3, 9, { offset: w / 2 });
+      if (rightmost.has(r.lane_id)) paint.ribbon(fan, 0.2, { offset: -w / 2 });
+    }
+  }
 }
 
 // The gore between the passenger and commercial fans: yellow edge lines and diagonal hatching.
@@ -328,6 +364,7 @@ export function buildPlaza(scene, site, kit) {
   const laneSigX = inst('lane-signal-x', booths.length, { castShadow: false });
   const bollard = inst('bollard', booths.length * 2);
   const m = new THREE.Matrix4();
+  const plinths = [];
   booths.forEach((b, i) => {
     const h = b.h, [fx, fy] = unit(h), [rx, ry] = [fy, -fx], s = b.side;
     const under = 3.1 / Math.max(0.4, Math.abs(fx * b.line.n[0] + fy * b.line.n[1]));
@@ -335,7 +372,9 @@ export function buildPlaza(scene, site, kit) {
     const at = (df, dr) => [b.island[0] + fx * df + rx * dr * s, b.island[1] + fy * df + ry * dr * s];
     island?.setBase(i, placeMatrix(...b.island, turn, m, 0, new THREE.Vector3(b.islandW / 3.2, 1, 1)));
     const cs = Math.min(1, Math.max(0.7, b.islandW / 2.9));
-    cabin?.setBase(i, placeMatrix(...b.island, turn, m, 0.3, new THREE.Vector3(cs, 1, cs)));
+    const raise = b.line.group === 'commercial' ? TRUCK_CABIN_RAISE_M : 0; // truck booths sit at cab height
+    cabin?.setBase(i, placeMatrix(...b.island, turn, m, 0.3 + raise, new THREE.Vector3(cs, 1, cs)));
+    if (raise) plinths.push(new THREE.BoxGeometry(2.74 * cs, raise, 3.71 * cs).translate(0, raise / 2, 0).applyMatrix4(placeMatrix(...b.island, turn, m, 0.3)));
     signal?.setBase(i, placeMatrix(...at(2.4, b.islandW / 2 - 0.3), h + 180, m, 0.3));
     barrier?.setBase(i, placeMatrix(...at(4.8, b.islandW / 2 - 0.25), s > 0 ? h - 180 : h, m, 0.3, new THREE.Vector3(1, 1, Math.min(1.1, (b.driveW - 0.2) / 3.9))));
     laneSig?.setBase(i, placeMatrix(b.lanePt[0] - fx * under, b.lanePt[1] - fy * under, h + 180, m, 5.5));
@@ -345,6 +384,12 @@ export function buildPlaza(scene, site, kit) {
     bollard?.setBase(i * 2 + 1, placeMatrix(...at(6.5, 0), 0, m));
     b.index = i;
   });
+
+  if (plinths.length) {
+    const plinth = new THREE.Mesh(mergeGeometries(plinths), new THREE.MeshStandardMaterial({ color: '#d9d7d0', roughness: 0.85 }));
+    plinth.castShadow = plinth.receiveShadow = true;
+    scene.add(plinth);
+  }
 
   const rows = lines.map((line) => {
     const mine = booths.filter((b) => b.line === line);
@@ -387,6 +432,15 @@ export function buildPlaza(scene, site, kit) {
     laneSigX?.setLamp(i, 'lamp_x', ON_RED);
   }
   let colourDirty = true;
+  let mapAlpha = 1, pitchAlpha = 1, shownAlpha = -1;
+  const look = new THREE.Vector3();
+  function applyRoof() {
+    const a = mapAlpha * pitchAlpha;
+    if (Math.abs(a - shownAlpha) < 0.01) return;
+    shownAlpha = a;
+    canopy?.setOpacity(a);
+    ends?.setOpacity(a);
+  }
   return {
     lines,
     rows,
@@ -399,13 +453,22 @@ export function buildPlaza(scene, site, kit) {
         colourDirty = true;
       }
     },
-    // A closed lane shows the red X lane signal instead of the green arrow.
+    // The map view fades the canopies out (a); looking down on them also fades them, so booths and the vehicle at
+    // each booth show through from above while the roof stays solid from driver height.
     setCanopyOpacity(a) {
-      canopy?.setOpacity(a);
-      ends?.setOpacity(a);
+      mapAlpha = a;
+      applyRoof();
       laneSig?.meshes.forEach((m) => (m.visible = a > 0.3));
       laneSigX?.meshes.forEach((m) => (m.visible = a > 0.3));
     },
+    viewFrom(camera) {
+      camera.getWorldDirection(look);
+      const down = Math.asin(Math.max(-1, Math.min(1, -look.y))) / DEG;
+      const t = Math.min(1, Math.max(0, (down - ROOF_FADE_DEG[0]) / (ROOF_FADE_DEG[1] - ROOF_FADE_DEG[0])));
+      pitchAlpha = 1 - (1 - ROOF_MIN_ALPHA) * t * t * (3 - 2 * t);
+      applyRoof();
+    },
+    // A closed lane shows the red X lane signal instead of the green arrow.
     setLaneOpen(i, open) {
       laneSig?.hideOwner(i, 'base', !open);
       laneSigX?.hideOwner(i, 'base', open);

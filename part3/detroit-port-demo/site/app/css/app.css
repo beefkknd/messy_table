@@ -145,3 +145,7 @@ button.danger { color: var(--danger); }
 .vcard button.primary { border: 1px solid var(--navy); border-radius: 7px; padding: 6px 10px; font-weight: 600; font-size: 12px; }
 .bld-tag { background: rgba(30,47,94,0.92); box-shadow: 0 0 0 1px rgba(227,167,43,0.8), 0 2px 8px rgba(0,0,0,0.25); font-weight: 600; pointer-events: none; padding: 4px 9px; }
 .road-tag { background: #1f6b45; color: #fff; font-weight: 700; letter-spacing: 0.03em; pointer-events: none; box-shadow: 0 0 0 1px #fff, 0 2px 8px rgba(0,0,0,0.25); }
+
+/* a stray double-click or drag must not select (and tint blue) the 3D view or its labels */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, pre, code { -webkit-user-select: text; user-select: text; }

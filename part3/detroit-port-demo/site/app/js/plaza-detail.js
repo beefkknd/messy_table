@@ -7,6 +7,7 @@ import { DEG } from './geo.js';
 import { FlatBuilder, flatMaterial } from './meshes.js';
 import { KitInstances, placeMatrix } from './kit.js';
 import { kerbGeometry } from './surfaces.js';
+import { laneJoins } from './entrance-fan.js';
 
 function walk(pts, step, fn) {
   let acc = 0, next = 0;
@@ -50,11 +51,13 @@ export function buildPlazaDetail(scene, site, plaza, kit) {
     edges.left.push(mine[0]);
     edges.right.push(mine.at(-1));
   }
+  const joined = laneJoins(site);
+  const from = (b, s) => Math.max(s, joined.get(b.lane.id) || 0); // nothing on a lane before its route has joined it
   const kerbs = [], barriers = [];
   for (const [side, list] of Object.entries(edges)) {
     for (const b of list) {
       const s = side === 'left' ? 1 : -1;
-      const far = cut(b.lane.centre, 4, b.laneS - 30);
+      const far = cut(b.lane.centre, from(b, 4), b.laneS - 30);
       kerbs.push(offsetLine(far, s * (b.w / 2 + 0.35)));
       walk(offsetLine(far, s * (b.w / 2 + 2.2)), 3.05, (x, y, h, d) => d > 20 && barriers.push([x, y, h / DEG]));
     }
@@ -72,7 +75,7 @@ export function buildPlazaDetail(scene, site, plaza, kit) {
       const P = (f, r) => [x + ox + c * f - sn * r, y + oy + sn * f + c * r];
       dark.polygon([P(-0.6, -0.25), P(0.6, -0.25), P(0.6, 0.25), P(-0.6, 0.25)]);
     });
-    const far = cut(b.lane.centre, 30, b.laneS - 70);
+    const far = cut(b.lane.centre, from(b, 30), b.laneS - 70);
     walk(far, 55, (x, y, h, d) => {
       if (d < 10) return;
       const c = Math.cos(h), sn = Math.sin(h);
@@ -83,7 +86,7 @@ export function buildPlazaDetail(scene, site, plaza, kit) {
   for (const [side, list] of Object.entries(edges)) {
     for (const b of list) {
       const s = side === 'left' ? 1 : -1;
-      walk(offsetLine(cut(b.lane.centre, 4, b.laneS - 20), s * (b.w / 2 - 0.05)), 6, (x, y) => dots.polygon([[x - 0.13, y - 0.13], [x + 0.13, y - 0.13], [x + 0.13, y + 0.13], [x - 0.13, y + 0.13]]));
+      walk(offsetLine(cut(b.lane.centre, from(b, 4), b.laneS - 20), s * (b.w / 2 - 0.05)), 6, (x, y) => dots.polygon([[x - 0.13, y - 0.13], [x + 0.13, y - 0.13], [x + 0.13, y + 0.13], [x - 0.13, y + 0.13]]));
     }
   }
   scene.add(wheel.build(flatMaterial('#7d8085', 9, { transparent: true, opacity: 0.55 }), { renderOrder: 11.5 }));

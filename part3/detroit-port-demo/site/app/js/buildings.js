@@ -1,17 +1,21 @@
 // Plaza buildings extruded from their outlines in the kit's white/navy/gold look; windows are drawn in the
 // shader and glow at dusk. The surroundings are the flat backdrop picture, not modelled.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { polygonArea, centroid } from './geo.js';
+import { driveThrough, boothCanopies, canopyBase, columnSpots } from './canopies.js';
 
 const FLOOR = 3.8;
 
-function extrude(list) {
+// Walls from the ground (or, for a canopy, a fascia from its underside) to the roof; a canopy also gets its soffit.
+function extrude(list, canopies) {
   const pos = [], nor = [], wall = [], idx = [], tri = [];
   list.forEach((b, bi) => {
     let pts = b.outline;
     if (pts.length > 3 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts = pts.slice(0, -1);
     if (polygonArea(pts) < 0) pts = [...pts].reverse();
     const h = Math.max(3, b.height_m || 8);
+    const base = canopies.has(b.id) ? canopyBase(b) : 0;
     const seed = (bi * 7.31) % 97;
     let u = 0;
     for (let i = 0; i < pts.length; i++) {
@@ -20,9 +24,9 @@ function extrude(list) {
       if (len < 0.01) continue;
       const nx = (y1 - y0) / len, nz = (x1 - x0) / len;
       const k = pos.length / 3;
-      pos.push(x0, 0, -y0, x1, 0, -y1, x1, h, -y1, x0, h, -y0);
+      pos.push(x0, base, -y0, x1, base, -y1, x1, h, -y1, x0, h, -y0);
       for (let j = 0; j < 4; j++) nor.push(nx, 0, nz);
-      wall.push(u, 0, h, seed, u + len, 0, h, seed, u + len, h, h, seed, u, h, h, seed);
+      wall.push(u, base, h, seed, u + len, base, h, seed, u + len, h, h, seed, u, h, h, seed);
       idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
       tri.push(b.id, b.id);
       u += len;
@@ -37,6 +41,17 @@ function extrude(list) {
     }
     for (const f of faces) {
       idx.push(k + f[0], k + f[1], k + f[2]);
+      tri.push(b.id);
+    }
+    if (!base) return;
+    const k2 = pos.length / 3;
+    for (const p of contour) {
+      pos.push(p.x, base, -p.y);
+      nor.push(0, -1, 0);
+      wall.push(0, -1, h, seed);
+    }
+    for (const f of faces) {
+      idx.push(k2 + f[0], k2 + f[2], k2 + f[1]);
       tri.push(b.id);
     }
   });
@@ -100,12 +115,14 @@ function buildingMaterial(look) {
 }
 
 export function buildBuildings(scene, site) {
-  const plaza = site.buildings.filter((b) => b.in_plaza);
+  const canopies = driveThrough(site);
+  const overBooths = boothCanopies(site, canopies);
+  const plaza = site.buildings.filter((b) => b.in_plaza && !overBooths.has(b.id));
   const looks = [{ list: plaza, look: { wall: '#fdf9f0', glass: '#34465f', roof: '#e4e5e6', bands: 1, litShare: 0.7, glow: 2.2 } }];
   const meshes = [];
   for (const { list, look } of looks) {
     if (!list.length) continue;
-    const { geometry, tri } = extrude(list);
+    const { geometry, tri } = extrude(list, canopies);
     const mesh = new THREE.Mesh(geometry, buildingMaterial(look));
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -116,16 +133,24 @@ export function buildBuildings(scene, site) {
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: '#1f2a44', transparent: true, opacity: 0.8 }));
     scene.add(edges);
   }
-  if (plaza.length) {
-    scene.add(groundShade(plaza));
-    const mapped = plaza.filter((b) => b.osm_id); // traced blocks never take the entrance
-    const main = (mapped.length ? mapped : plaza).reduce((a, b) => (Math.abs(polygonArea(b.outline)) > Math.abs(polygonArea(a.outline)) ? b : a));
+  const columns = plaza.filter((b) => canopies.has(b.id)).flatMap((b) => columnSpots(b, site).map(([x, y]) => new THREE.BoxGeometry(0.6, canopyBase(b), 0.6).translate(x, canopyBase(b) / 2, -y)));
+  if (columns.length) {
+    const mesh = new THREE.Mesh(mergeGeometries(columns), new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: 0.7 }));
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+  const solid = plaza.filter((b) => !canopies.has(b.id));
+  if (solid.length) {
+    scene.add(groundShade(solid));
+    const mapped = solid.filter((b) => b.osm_id); // traced blocks never take the entrance
+    const main = (mapped.length ? mapped : solid).reduce((a, b) => (Math.abs(polygonArea(b.outline)) > Math.abs(polygonArea(a.outline)) ? b : a));
     scene.add(entrance(main));
   }
   const named = plaza.filter((b) => b.name).map((b) => ({ b, at: centroid(b.outline), h: Math.max(3, b.height_m || 8) }));
   return {
     meshes,
     named,
+    canopies,
     setNight(level) {
       for (const m of meshes) m.material.userData.uniforms.uNight.value = level;
     },

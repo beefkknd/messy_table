@@ -190,7 +190,7 @@ export function drawLive(g, t, view, data, opts = {}) {
   }
   for (const v of vehicles) {
     if (!v.pose) continue;
-    const truck = !!v.trailer;
+    const truck = v.group === 'commercial';
     const col = v === followed ? MAP.followed : truck ? MAP.commercial : MAP.passenger;
     if (truck && v.trailerPose && zoomed) {
       const tp = v.trailerPose;
@@ -205,7 +205,7 @@ export function drawLive(g, t, view, data, opts = {}) {
       g.restore();
     }
     const [X, Y] = t.toScreen(v.pose.x, v.pose.y);
-    const len = Math.max(zoomed ? 9 : 7, (v.front + (truck ? 2 : v.rear)) * view.scale);
+    const len = Math.max(zoomed ? 9 : 7, (v.front + (v.trailer ? 2 : v.rear)) * view.scale);
     chevron(g, X, Y, (view.rot || 0) - v.pose.h, len, len * 0.7, col, MAP.outline);
     if (v === followed) {
       const pulse = 10 + 4 * Math.sin(performance.now() / 260);

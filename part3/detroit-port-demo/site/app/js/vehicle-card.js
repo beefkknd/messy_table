@@ -1,7 +1,11 @@
 // A small card about one simulated vehicle: what it is, where it is in the process, how long it has waited.
 const TYPES = {
-  sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', pickup: 'Pickup truck', van: 'Van', coach: 'Coach (bus)', 'police-suv': 'Police SUV',
-  'tractor-long-nose': 'Tractor', 'trailer-box': 'box trailer', 'trailer-container': 'container trailer', 'trailer-flatbed-coils': 'flatbed trailer (steel coils)', 'trailer-tanker': 'tanker trailer',
+  sedan: 'Sedan', hatchback: 'Hatchback', estate: 'Estate car', suv: 'SUV', 'suv-large': 'Full-size SUV', minivan: 'Minivan', pickup: 'Pickup truck',
+  van: 'Van', 'van-small': 'Small van', coach: 'Coach (bus)', 'police-suv': 'Police SUV',
+  'tractor-long-nose': 'Tractor (long nose, sleeper)', 'tractor-long-nose-daycab': 'Tractor (long nose, day cab)',
+  'tractor-coe-daycab': 'Tractor (cab-over, day cab)', 'tractor-coe-sleeper': 'Tractor (cab-over, sleeper)',
+  'rigid-box': 'Box truck', 'rigid-tipper': 'Tipper truck',
+  'trailer-box': 'box trailer', 'trailer-container': 'container trailer', 'trailer-curtain': 'curtain-side trailer', 'trailer-flatbed-coils': 'flatbed trailer (steel coils)', 'trailer-tanker': 'tanker trailer',
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

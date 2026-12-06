@@ -109,7 +109,7 @@ async function boot() {
   buildGroundDetail(scene, site, plaza);
   buildJunctions(scene, site);
   buildBuildingDetail(scene, site, kit);
-  const fleetView = createFleetView(scene, fleet);
+  const fleetView = createFleetView(scene, fleet, stage.camera, (meshes) => flatList.push(...meshes)); // detailed models arrive later; the map view flattens them too
   const traffic = createTraffic({ site, plaza, dims: fleet.dims });
   traffic.on('booth', (i, phase) => {
     plaza.setSignal(i, phase === 'open');
@@ -416,6 +416,7 @@ async function boot() {
     const simDt = ui.paused ? 0 : dt * ui.speed;
     if (simDt) traffic.step(simDt);
     plaza.tick(simDt);
+    plaza.viewFrom(stage.camera);
     fleetView.update(traffic.vehicles);
     followPath.update(followed);
     daylight.tick(dt);
@@ -467,7 +468,8 @@ async function boot() {
     requestAnimationFrame(tick);
   }
   loop();
-  window.__port = { stage, traffic, labels, plaza, app, ui, fleet, data, picker, mapView, daylight, live, cams };
+  setTimeout(() => fleetView.preload(), 2500);
+  window.__port = { stage, traffic, labels, plaza, app, ui, fleet, fleetView, data, picker, mapView, daylight, live, cams };
 }
 
 boot().catch((e) => {

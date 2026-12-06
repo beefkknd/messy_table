@@ -8,7 +8,8 @@ export const windowMaterials = [];
 
 const isLamp = (name) => name.startsWith('light-') || name === 'veh-headlights' || name === 'veh-rear-lights' || name === 'veh-marker-lights';
 
-function material(src) {
+// One material per name across all GLBs, so instanced parts of different assets batch into the same programs.
+export function material(src) {
   const name = src.name || 'unnamed';
   if (shared.has(name)) return shared.get(name);
   let mat = src;
@@ -18,6 +19,10 @@ function material(src) {
     mat = new THREE.MeshPhysicalMaterial({ name, color: '#ffffff', roughness: 0.38, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.2 });
   } else if (name === 'veh-windows') {
     mat = new THREE.MeshStandardMaterial({ name, color: '#151c28', roughness: 0.04, metalness: 0.9, envMapIntensity: 1.4 });
+  } else if (name === 'veh-glass') {
+    mat = new THREE.MeshStandardMaterial({ name, color: '#0b1118', roughness: 0.04, metalness: 0.2, envMapIntensity: 1.6, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
+  } else if (name === 'veh-lens') {
+    mat = new THREE.MeshStandardMaterial({ name, color: '#0d0f12', roughness: 0.03, metalness: 0, envMapIntensity: 2, transparent: true, opacity: 0.15, depthWrite: false }); // dark, so the lamp behind keeps its colour
   } else if (name === 'veh-chrome') {
     mat = new THREE.MeshStandardMaterial({ name, color: '#e8ebee', roughness: 0.12, metalness: 1, envMapIntensity: 1.5 });
   } else if (name === 'window-glass') {

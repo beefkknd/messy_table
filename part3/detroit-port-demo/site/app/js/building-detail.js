@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { polygonArea, pointInPolygon, rand } from './geo.js';
 import { KitInstances, placeMatrix } from './kit.js';
+import { driveThrough, boothCanopies } from './canopies.js';
 
 const NAVY = new THREE.MeshStandardMaterial({ color: '#1e2f5e', roughness: 0.55 });
 const GOLD = new THREE.MeshStandardMaterial({ color: '#e3a72b', roughness: 0.4, metalness: 0.2 });
@@ -34,9 +35,11 @@ function distToEdges(x, y, edges) {
 }
 
 export function buildBuildingDetail(scene, site, kit) {
-  const list = site.buildings.filter((b) => b.in_plaza);
+  const overBooths = boothCanopies(site);
+  const list = site.buildings.filter((b) => b.in_plaza && !overBooths.has(b.id)); // a booth row's roof is the booth canopy
   if (!list.length) return;
-  const byArea = [...list].sort((a, b) => Math.abs(polygonArea(b.outline)) - Math.abs(polygonArea(a.outline)));
+  const overLanes = driveThrough(site); // roofs over lanes: no downpipes or doors reaching the road
+  const byArea = [...list.filter((b) => !overLanes.has(b.id))].sort((a, b) => Math.abs(polygonArea(b.outline)) - Math.abs(polygonArea(a.outline)));
   const main = byArea[0], dock = byArea[1];
   const parapet = [], cap = [], plant = [], pipes = [], doors = [], canopies = [], dockDoors = [], bumpers = [], bollards = [];
   let seed = 41;
@@ -50,7 +53,7 @@ export function buildBuildingDetail(scene, site, kit) {
       const nx = Math.sin(e.ang), ny = -Math.cos(e.ang);
       parapet.push(box(e.L + 0.3, ph, 0.32, cx - nx * 0.1, H + ph / 2, -(cy - ny * 0.1), ry));
       cap.push(box(e.L + 0.36, 0.1, 0.38, cx - nx * 0.1, H + ph + 0.05, -(cy - ny * 0.1), ry));
-      pipes.push(box(0.16, H, 0.16, e.p[0] + nx * 0.12, H / 2, -(e.p[1] + ny * 0.12)));
+      if (!overLanes.has(b.id)) pipes.push(box(0.16, H, 0.16, e.p[0] + nx * 0.12, H / 2, -(e.p[1] + ny * 0.12)));
     }
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const area = Math.abs(polygonArea(pts));
@@ -58,6 +61,7 @@ export function buildBuildingDetail(scene, site, kit) {
     for (let k = 0, tries = 0; k < want && tries < 200; tries++) {
       const x = Math.min(...xs) + rand(seed++) * (Math.max(...xs) - Math.min(...xs));
       const y = Math.min(...ys) + rand(seed++) * (Math.max(...ys) - Math.min(...ys));
+      if (overLanes.has(b.id)) break; // no plant on a canopy roof
       if (!pointInPolygon(x, y, pts) || distToEdges(x, y, edges) < 3.5) continue;
       const big = rand(seed++) > 0.45;
       const w = big ? 2.4 + rand(seed++) * 2 : 0.7, d = big ? 1.6 + rand(seed++) * 1.4 : 0.7, h = big ? 1.1 + rand(seed++) * 0.8 : 0.9;
@@ -66,7 +70,7 @@ export function buildBuildingDetail(scene, site, kit) {
     }
     const sorted = [...edges].sort((a, c) => c.L - a.L);
     const doorEdge = sorted[1] || sorted[0];
-    if (doorEdge && b !== dock) {
+    if (doorEdge && b !== dock && !overLanes.has(b.id)) {
       const t = 0.3, x = doorEdge.p[0] + (doorEdge.q[0] - doorEdge.p[0]) * t, y = doorEdge.p[1] + (doorEdge.q[1] - doorEdge.p[1]) * t;
       const nx = Math.sin(doorEdge.ang), ny = -Math.cos(doorEdge.ang);
       doors.push(box(1.8, 2.4, 0.12, x + nx * 0.06, 1.2, -(y + ny * 0.06), doorEdge.ang));
