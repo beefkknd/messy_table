@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { DEG } from './geo.js';
 import { FlatBuilder, flatMaterial } from './meshes.js';
 import { KitInstances, placeMatrix } from './kit.js';
+import { kerbGeometry } from './surfaces.js';
 
 function walk(pts, step, fn) {
   let acc = 0, next = 0;
@@ -37,34 +38,6 @@ function offsetLine(pts, d) {
     out.push([pts[i][0] - Math.sin(h) * d, pts[i][1] + Math.cos(h) * d]);
   }
   return out;
-}
-
-// A raised kerb along a line: top face and the face toward the road.
-function kerbGeometry(lines, width = 0.3, height = 0.16) {
-  const pos = [], idx = [];
-  for (const pts of lines) {
-    const n = pts.length;
-    if (n < 2) continue;
-    for (let i = 0; i < n; i++) {
-      const p = pts[Math.max(0, i - 1)], q = pts[Math.min(n - 1, i + 1)];
-      const h = Math.atan2(q[1] - p[1], q[0] - p[0]);
-      const nx = -Math.sin(h) * width / 2, ny = Math.cos(h) * width / 2;
-      const [x, y] = pts[i];
-      pos.push(x + nx, height, -(y + ny), x - nx, height, -(y - ny), x - nx, 0, -(y - ny), x + nx, 0, -(y + ny));
-    }
-    const base = pos.length / 3 - n * 4;
-    for (let i = 0; i < n - 1; i++) {
-      const a = base + i * 4, b = a + 4;
-      idx.push(a, b, a + 1, a + 1, b, b + 1);
-      idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
-      idx.push(a + 3, b + 3, a, a, b + 3, b);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
 }
 
 export function buildPlazaDetail(scene, site, plaza, kit) {

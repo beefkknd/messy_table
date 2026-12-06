@@ -30,6 +30,8 @@ import { createPicker } from './picker.js';
 import { buildTrees } from './trees.js';
 import { buildSigns } from './signs.js';
 import { buildPlazaDetail } from './plaza-detail.js';
+import { buildGroundDetail } from './ground-detail.js';
+import { buildJunctions } from './junctions.js';
 import { buildBuildingDetail } from './building-detail.js';
 import { createFly } from './fly.js';
 import { createVehicleCard } from './vehicle-card.js';
@@ -104,6 +106,8 @@ async function boot() {
   await Promise.all(['700 40px "IBM Plex Sans"', '600 40px "IBM Plex Sans"', '600 20px "IBM Plex Mono"'].map((f) => document.fonts.load(f).catch(() => null)));
   const signs = buildSigns(scene, site, plaza);
   const plazaDetail = buildPlazaDetail(scene, site, plaza, kit);
+  buildGroundDetail(scene, site, plaza);
+  buildJunctions(scene, site);
   buildBuildingDetail(scene, site, kit);
   const fleetView = createFleetView(scene, fleet);
   const traffic = createTraffic({ site, plaza, dims: fleet.dims });
@@ -125,6 +129,7 @@ async function boot() {
     site, plaza, places, labels, vehicles: traffic.vehicles, version: 0,
     roads: site.roads.filter((r) => r.in_plaza || MAJOR.has(r.kind)),
     areas: site.areas.filter((a) => a.kind === 'water' || a.kind === 'green'),
+    grass: site.grass || [],
     buildings: site.buildings.filter((b) => b.in_plaza),
     backdrop: null,
     followed: () => followed,

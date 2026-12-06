@@ -6,13 +6,13 @@ import { KIND_COLOUR, cameraReach } from './label3d.js';
 // One palette with a day end and a night end; setMapTheme(dark) blends between them so the map layer, the
 // radar and the 3D scene change together with the time of day.
 const NIGHT = {
-  bg: '#080d18', land: '#0f1726', green: '#10222a', water: '#0c2236', waterEdge: '#137fb0', building: '#18233a', buildingEdge: '#3a5577',
+  bg: '#080d18', land: '#0f1726', green: '#10222a', grass: '#131c22', water: '#0c2236', waterEdge: '#137fb0', building: '#18233a', buildingEdge: '#3a5577',
   casing: '#04070d', major: '#d4f1fd', mid: '#a9c3d8', minor: '#5d6f88', plaza: '#8fa3bb', lane: '#2b3a52', booth: '#8fd9f6', canopy: '#137fb0',
   passenger: '#2ab4e2', commercial: '#d4f1fd', followed: '#e3a72b', route: '#e3a72b', port: '#8fd9f6', pill: '#080d18', pillText: '#e6ecf5', outline: '#04070d',
   place: '#8fd9f6', placeGlyph: '#0b1730', exit: '#2ab4e2', exitText: '#8fd9f6',
 };
 const DAY = {
-  bg: '#e9ecf0', land: '#e1e4e8', green: '#cbd8d0', water: '#a9c9dc', waterEdge: '#137fb0', building: '#f8f9fb', buildingEdge: '#1e2f5e',
+  bg: '#e9ecf0', land: '#e1e4e8', green: '#cbd8d0', grass: '#d6d6cc', water: '#a9c9dc', waterEdge: '#137fb0', building: '#f8f9fb', buildingEdge: '#1e2f5e',
   casing: '#7c8696', major: '#ffffff', mid: '#f4f6f8', minor: '#c6cdd6', plaza: '#b4bcc6', lane: '#98a1ac', booth: '#1e2f5e', canopy: '#1e2f5e',
   passenger: '#2ab4e2', commercial: '#0b4f74', followed: '#e3a72b', route: '#c98a12', port: '#1e2f5e', pill: '#f8f9fb', pillText: '#121c33', outline: '#ffffff',
   place: '#1e2f5e', placeGlyph: '#d4f1fd', exit: '#137fb0', exitText: '#0b4f74',
@@ -84,6 +84,11 @@ export function drawBase(g, t, view, data, { detail = true } = {}) {
     g.scale((x1 - x0) / backdrop.width, -(y1 - y0) / backdrop.height);
     g.drawImage(backdrop, 0, 0);
     g.restore();
+  }
+  g.fillStyle = MAP.grass;
+  for (const a of data.grass || []) {
+    poly(g, a.outline, true);
+    g.fill();
   }
   for (const a of data.areas) {
     if (a.kind !== 'water' && a.kind !== 'green') continue;

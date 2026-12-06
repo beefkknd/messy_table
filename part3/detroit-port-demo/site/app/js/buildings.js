@@ -118,7 +118,8 @@ export function buildBuildings(scene, site) {
   }
   if (plaza.length) {
     scene.add(groundShade(plaza));
-    const main = plaza.reduce((a, b) => (Math.abs(polygonArea(b.outline)) > Math.abs(polygonArea(a.outline)) ? b : a));
+    const mapped = plaza.filter((b) => b.osm_id); // traced blocks never take the entrance
+    const main = (mapped.length ? mapped : plaza).reduce((a, b) => (Math.abs(polygonArea(b.outline)) > Math.abs(polygonArea(a.outline)) ? b : a));
     scene.add(entrance(main));
   }
   const named = plaza.filter((b) => b.name).map((b) => ({ b, at: centroid(b.outline), h: Math.max(3, b.height_m || 8) }));

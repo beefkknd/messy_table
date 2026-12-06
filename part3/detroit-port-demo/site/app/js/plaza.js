@@ -5,6 +5,7 @@ import { DEG } from './geo.js';
 import { FlatBuilder, flatMaterial } from './meshes.js';
 import { grainTexture } from './textures.js';
 import { KitInstances, placeMatrix, instanceEdges } from './kit.js';
+import { ASPHALT } from './surfaces.js';
 
 const LIFT = 80 * DEG;
 const ON_GREEN = new THREE.Color(0.25, 3.2, 0.6), ON_RED = new THREE.Color(3.4, 0.25, 0.18), OFF = new THREE.Color(0.06, 0.06, 0.06);
@@ -121,7 +122,6 @@ function boothRecords(site, lines) {
   return out;
 }
 
-const ASPHALT = { passenger: '#8f9297', commercial: '#8b8984' };
 const YELLOW = '#e2b53c';
 
 // Lane surfaces with grain (truck lanes a warmer tint), dashed lane lines through the fan-out, solid lines,
@@ -222,8 +222,32 @@ function gore(site, yellow, paint) {
     const tx = fwd.length > 1 ? fwd[1][0] - fwd[0][0] : 0, ty = fwd.length > 1 ? fwd[1][1] - fwd[0][1] : 0;
     const tl = Math.hypot(tx, ty) || 1;
     const skew = Math.min(gap * 0.6, 6);
-    yellow.ribbon([e1, [e2[0] + (tx / tl) * skew, e2[1] + (ty / tl) * skew]], 0.4);
+    hatch(yellow, e1, [e2[0] + (tx / tl) * skew, e2[1] + (ty / tl) * skew], site.grass || []);
   }
+}
+
+// A hatch line, left out where it would cross traced grass.
+function hatch(yellow, a, b, grass) {
+  const on = ([x, y]) => !grass.some((g) => inRing(x, y, g.outline));
+  const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+  let run = [];
+  for (let k = 0; k <= n; k++) {
+    const p = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+    if (on(p)) run.push(p);
+    if ((!on(p) || k === n) && run.length) {
+      if (run.length > 1) yellow.ribbon([run[0], run.at(-1)], 0.4);
+      run = [];
+    }
+  }
+}
+
+function inRing(x, y, ring) {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
 }
 
 // Lane numbers painted on the road from one digit atlas, so all of them are a single mesh.
@@ -345,7 +369,7 @@ export function buildPlaza(scene, site, kit) {
   });
   canopyConcrete(scene, rows);
 
-  const poles = site.poles.length ? site.poles.map((p) => ({ ...p, height_m: p.height_m || 12 })) : estimatePoles(rows);
+  const poles = [...estimatePoles(rows), ...site.poles.map((p) => ({ ...p, name: p.name || 'High mast (traced)', height_m: p.height_m || 12 }))];
   const mast = inst('light-mast', poles.length, { pick: { kind: 'pole', ids: poles.map((p) => p.id) } });
   poles.forEach((p, i) => mast?.setBase(i, placeMatrix(p.x, p.y, p.heading ?? 0, m, 0, new THREE.Vector3(1, (p.height_m || 12) / 12.07, 1))));
 

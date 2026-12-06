@@ -8,6 +8,7 @@ export const GROUND = {
   parking: '#c3c2bd',
   apron: '#cbcac5',
   green: '#9fbb78',
+  grass: '#ab9f8e',
   water: '#86adc4',
   road: '#868a90',
   plazaRoad: '#9a9da2',
@@ -47,6 +48,36 @@ function backdropMesh(url, bounds) {
   return mesh;
 }
 
+function insideRing(x, y, ring) {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+// A road's drawn runs: all of it, or the parts outside the traced junctions that replace it (stepped at 1 m).
+function visibleRuns(road, junctions) {
+  const rings = junctions.filter((j) => j.hides.includes(road.id)).map((j) => j.outline);
+  if (!rings.length) return [road.points];
+  const runs = [];
+  let run = [];
+  const add = (p) => {
+    if (rings.some((r) => insideRing(p[0], p[1], r))) {
+      if (run.length > 1) runs.push(run);
+      run = [];
+    } else run.push(p);
+  };
+  road.points.forEach((b, i) => {
+    if (!i) return add(b);
+    const a = road.points[i - 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+    for (let k = 1; k <= n; k++) add([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  });
+  if (run.length > 1) runs.push(run);
+  return runs;
+}
+
 export function buildGround(scene, site, dataBase) {
   const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: GROUND.land, roughness: 1 }));
   base.rotation.x = -Math.PI / 2;
@@ -72,14 +103,15 @@ export function buildGround(scene, site, dataBase) {
   const road = new FlatBuilder(), plaza = new FlatBuilder(), edges = new FlatBuilder(), rails = new FlatBuilder();
   const sorted = site.roads.filter((r) => r.in_plaza).sort((a, b) => (a.width_m || 6) - (b.width_m || 6));
   for (const r of sorted) {
-    const w = r.width_m || 6;
-    (r.in_plaza && r.kind === 'service' ? plaza : road).ribbon(r.points, w, { owner: r.id });
-    if (w >= 6) {
-      edges.ribbon(r.points, 0.16, { offset: w / 2 - 0.4 });
-      edges.ribbon(r.points, 0.16, { offset: -w / 2 + 0.4 });
+    const w = r.width_m || 6, lanes = r.lanes || 0;
+    for (const pts of visibleRuns(r, site.junctions || [])) {
+      (r.in_plaza && r.kind === 'service' ? plaza : road).ribbon(pts, w, { owner: r.id });
+      if (w >= 6) {
+        edges.ribbon(pts, 0.16, { offset: w / 2 - 0.4 });
+        edges.ribbon(pts, 0.16, { offset: -w / 2 + 0.4 });
+      }
+      if (lanes >= 2 && r.oneway) for (let k = 1; k < lanes; k++) edges.dashes(pts, 0.14, 3, 6, { offset: -w / 2 + (k * w) / lanes });
     }
-    const lanes = r.lanes || 0;
-    if (lanes >= 2 && r.oneway) for (let k = 1; k < lanes; k++) edges.dashes(r.points, 0.14, 3, 6, { offset: -w / 2 + (k * w) / lanes });
   }
   for (const r of site.rails) {
     rails.ribbon(r.points, 0.12, { offset: 0.72 });
