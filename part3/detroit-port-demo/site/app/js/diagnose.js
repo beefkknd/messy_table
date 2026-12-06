@@ -1,9 +1,10 @@
 // Classic script, loaded before the modules: if the page fails to start, say why on screen
-// so one screenshot from the failing browser is enough. Add ?diagnose=1 to show it always.
+// so one screenshot from the failing browser is enough. Shown only when the link carries ?diagnose=1.
 (function () {
   var lines = [];
   var box = null;
   var SLOW_MS = 20000;
+  var WANTED = /[?&]diagnose=1/.test(location.search);
 
   function webgl() {
     try {
@@ -16,7 +17,7 @@
   }
 
   function show() {
-    if (!document.body) return;
+    if (!document.body || !WANTED) return;
     if (!box) {
       box = document.createElement('pre');
       box.id = 'diagnose';
