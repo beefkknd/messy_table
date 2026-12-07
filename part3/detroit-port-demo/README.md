@@ -8,6 +8,7 @@ that play sample footage, and an inspection view with an X-ray style scan.
 Open: `site/app/index.html` (the folder's `index.html` forwards there). Add `?panels=journal` to open with the mock truck showing,
 or `?panels=open` for all panels.
 The truck on its own, with the unpack sequence and the X-ray style scan: `site/app/truck-inspection.html`.
+A trial that drives the same pages with hand gestures through the camera: `site/app/gesture.html` (the picture stays in the browser).
 
 What is real and what is not
 - Real: the layout (roads, lanes, booth positions, buildings, river) from OpenStreetMap; the live tiles, read in your browser from
@@ -33,4 +34,6 @@ Credits and licences
   by rgsdev (CC0), repainted and rescaled. All site models: built for this demo by script in Blender.
 - three.js 0.170.0, MIT licence (`site/app/vendor/node_modules/three/LICENSE`). IBM Plex Sans and Mono, SIL Open Font Licence
   (`site/app/vendor/fonts`).
+- Hand tracking on the gesture page: MediaPipe Tasks Vision 0.10.14 and its gesture recognizer model, Google, Apache License 2.0
+  (`site/app/vendor/node_modules/@mediapipe/tasks-vision`, `site/app/vendor/mediapipe-models`).
 - Site model, data pipeline and page: built with Claude (Anthropic) under the owner's direction.
