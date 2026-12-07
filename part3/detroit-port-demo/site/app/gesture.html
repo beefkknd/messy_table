@@ -16,17 +16,21 @@
 
 <div id="g-help" hidden>
   <table>
-    <tr><td>Move hand</td><td>moves the pointer</td></tr>
-    <tr><td>Pinch thumb + index</td><td>click; hold and move to drag (left mouse button)</td></tr>
+    <tr><td>Move hand</td><td>moves the pointer; it takes the nearest button, flag or row and lights it up</td></tr>
+    <tr><td>Pinch thumb + index</td><td>click what is lit; hold and move to drag the view</td></tr>
     <tr><td>Pinch thumb + middle</td><td>drag with the right mouse button (orbit on the port view)</td></tr>
-    <tr><td>Two hands pinched</td><td>pull apart to zoom in, push together to zoom out</td></tr>
-    <tr><td>Two open palms</td><td>pull apart to unpack the truck, together to pack it</td></tr>
+    <tr><td>Two hands pinched</td><td>apart / together to zoom; both up or down to tilt the view from top-down to nearly level; both sideways to turn it</td></tr>
     <tr><td>Fist</td><td>grab the page and move up or down to scroll</td></tr>
-    <tr><td>V sign, held</td><td>Escape: back one step</td></tr>
+    <tr><td>Index finger up, held</td><td>opens or closes the menu as large tiles</td></tr>
+    <tr><td>Thumb down, held</td><td>back one step (Escape)</td></tr>
   </table>
 </div>
 
+<div id="g-tiles" hidden></div>
+
 <div id="g-bar">
+  <button type="button" id="g-menu-btn">☰ Menu</button>
+  <button type="button" id="g-back-btn">← Back</button>
   <button type="button" data-page="port">Port</button>
   <button type="button" data-page="truck">Truck</button>
   <button type="button" id="g-help-btn">Gestures</button>
@@ -38,13 +42,13 @@
     <h1>Drive the demo with your hands</h1>
     <p>The camera picture stays in this browser and is never shown or sent anywhere. You see only an outline of your hands in the corner.</p>
     <table>
-      <tr><td>Move hand</td><td>pointer</td></tr>
-      <tr><td>Pinch thumb + index</td><td>click, or hold and move to drag</td></tr>
-      <tr><td>Pinch thumb + middle</td><td>right-button drag</td></tr>
-      <tr><td>Two hands pinched</td><td>zoom</td></tr>
-      <tr><td>Two open palms</td><td>unpack / pack the truck</td></tr>
-      <tr><td>Fist</td><td>scroll</td></tr>
-      <tr><td>V sign, held</td><td>Escape, back one step</td></tr>
+    <tr><td>Move hand</td><td>moves the pointer; it takes the nearest button, flag or row and lights it up</td></tr>
+    <tr><td>Pinch thumb + index</td><td>click what is lit; hold and move to drag the view</td></tr>
+    <tr><td>Pinch thumb + middle</td><td>drag with the right mouse button (orbit on the port view)</td></tr>
+    <tr><td>Two hands pinched</td><td>apart / together to zoom; both up or down to tilt the view from top-down to nearly level; both sideways to turn it</td></tr>
+    <tr><td>Fist</td><td>grab the page and move up or down to scroll</td></tr>
+    <tr><td>Index finger up, held</td><td>opens or closes the menu as large tiles</td></tr>
+    <tr><td>Thumb down, held</td><td>back one step (Escape)</td></tr>
     </table>
     <button type="button" id="g-go">Start camera</button>
     <div id="g-note"></div>

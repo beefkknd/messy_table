@@ -2,7 +2,7 @@
 
 const FINGERS = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
 const PALM = [0, 1, 5, 9, 13, 17];
-const LABEL = { press: 'click', drag: 'drag', zoom: 'zoom', spread: 'spread', scroll: 'scroll', back: 'back' };
+const LABEL = { press: 'click', drag: 'drag', zoom: 'zoom', tilt: 'turn / tilt', two: 'two hands', scroll: 'scroll', menu: 'menu', back: 'back' };
 const GOLD = '#d8a02a';
 
 export function createPainter(pointerCanvas, handCanvas) {
@@ -45,9 +45,11 @@ export function createPainter(pointerCanvas, handCanvas) {
     if (!view) return;
     const { x, y, mode, box, progress } = view;
     if (box) {
+      pg.fillStyle = 'rgba(216, 160, 42, .22)';
+      pg.fillRect(box.x - 4, box.y - 4, box.w + 8, box.h + 8);
       pg.strokeStyle = GOLD;
-      pg.lineWidth = 2;
-      pg.strokeRect(box.x - 3, box.y - 3, box.w + 6, box.h + 6);
+      pg.lineWidth = 3;
+      pg.strokeRect(box.x - 4, box.y - 4, box.w + 8, box.h + 8);
     }
     const active = mode !== 'point';
     pg.beginPath();

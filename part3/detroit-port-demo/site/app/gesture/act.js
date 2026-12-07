@@ -1,13 +1,18 @@
 // Turns what the hands are doing into the mouse, wheel and key events the pages already understand.
 // Works from the top document down through same-origin frames, so the pages themselves are not changed.
 
-const CLICK_SLOP = 16;      // px a pinch may wander and still count as a click
+const DRAG_SLOP = 22;       // px a held pinch may wander and still count as a click
+const DRAG_SOON = 0.25;     // seconds: a pinch shorter than this is a click unless it travels DRAG_FAR
+const DRAG_FAR = 70;
+const DRAG_OFF_TARGET = 130; // px before a pinch that began on a button turns into a drag
+const REWIND_MS = 130;      // a click lands where the pointer was this long before the pinch closed: the hand shifts as it pinches
+const SNAP = 56;            // px: the pointer takes the nearest clickable thing within this distance
 const ZOOM_GAIN = 1100;     // wheel units per doubling of the distance between two pinched hands
-const SCROLL_GAIN = 2.2;
-const SPREAD_GAIN = 1.6;    // slider travel per window-diagonal of palm movement
-const SPREAD_DEAD = 0.025;
-const BACK_HOLD = 0.6;      // seconds a V sign is held before it counts
-const CLICKABLE = 'button, a, input, select, label, summary, [role=button], [data-id], [data-row], [data-item], [data-v], [data-tab]';
+const ZOOM_START = 0.07;    // change in that distance (log) before a two-hand move counts as zoom
+const TILT_START = 28;      // px both hands move together before it counts as turn / tilt
+const SCROLL_GAIN = 3;
+const HOLD = 0.5;           // seconds a pose is held before it counts
+const CLICKABLE = 'button, a[href], input:not([type=range]), select, label, summary, [role=button], [data-id], [data-row], [data-item], [data-v], [data-tab], .jm-mk';
 
 function allowSyntheticCapture(win) {
   if (win.__gestureCapture) return;
@@ -20,7 +25,7 @@ function allowSyntheticCapture(win) {
   }
 }
 
-// The innermost element at a window position, with that position in its own frame's coordinates.
+// The innermost element at a window position, with the offset of its frame from the window.
 function resolve(x, y) {
   let doc = document, el = doc.elementFromPoint(x, y), ox = 0, oy = 0;
   while (el && el.tagName === 'IFRAME') {
@@ -34,6 +39,25 @@ function resolve(x, y) {
     el = doc.elementFromPoint(x - ox, y - oy);
   }
   return el ? { el, win: doc.defaultView, ox, oy } : null;
+}
+
+// The nearest clickable thing to the pointer in the document it is over, or null. Returns the point to press, in window coordinates.
+function snap(target, x, y) {
+  const doc = target.win.document, px = x - target.ox, py = y - target.oy;
+  let best = null;
+  for (const el of doc.querySelectorAll(CLICKABLE)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || el.disabled) continue;
+    const cx = Math.min(r.right - 3, Math.max(r.left + 3, px)), cy = Math.min(r.bottom - 3, Math.max(r.top + 3, py));
+    const d = Math.hypot(cx - px, cy - py);
+    if (d > SNAP) continue;
+    const score = d > 0 ? d : -1 / (r.width * r.height); // inside several: the smallest wins
+    if (best && score >= best.score) continue;
+    const top = doc.elementFromPoint(cx, cy);
+    if (!top || !el.contains(top)) continue;
+    best = { score, el, x: cx + target.ox, y: cy + target.oy, box: { x: r.left + target.ox, y: r.top + target.oy, w: r.width, h: r.height } };
+  }
+  return best;
 }
 
 function fire(target, type, x, y, { button = 0, buttons = 0, deltaY = 0 } = {}) {
@@ -54,29 +78,32 @@ function scrollBox(target) {
   return target.win.document.scrollingElement;
 }
 
-function findSlider(doc = document) {
-  const here = [...doc.querySelectorAll('.i-scrub')].find((s) => s.getClientRects().length);
-  if (here) return here;
-  for (const frame of doc.querySelectorAll('iframe')) {
-    let inner = null;
-    try { inner = frame.contentDocument; } catch { inner = null; }
-    const found = inner && frame.getClientRects().length && findSlider(inner);
-    if (found) return found;
+// Escape, sent to the innermost page showing in the middle of the frame.
+export function back(frame) {
+  const r = frame.getBoundingClientRect(), target = resolve(r.left + r.width / 2, r.top + r.height / 2);
+  const win = target?.win ?? frame.contentWindow;
+  for (const type of ['keydown', 'keyup']) {
+    win.dispatchEvent(new win.KeyboardEvent(type, { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
   }
-  return null;
 }
 
-export function createActor() {
-  let drag = null;       // { target, x0, y0, button, moved }
-  let two = null;        // { kind: 'zoom' | 'spread', span, slider, value0 }
+// hooks: { menu(), back() } are called when their pose has been held.
+export function createActor(hooks) {
+  let drag = null;       // { target, x0, y0, sx, sy, button, moved }
+  let two = null;        // both hands pinched: { kind: null | 'zoom' | 'tilt', span, mx, my, target }
   let waitRelease = false;
   let lastY = null;
-  let backHeld = 0, backFired = false;
+  const trail = [];      // recent { at, x, y, target, near } while the hand is open
+  const held = { menu: 0, back: 0 }, fired = { menu: false, back: false };
 
+  const endTwo = () => {
+    if (two?.kind === 'tilt') fire(two.target, 'pointerup', two.lx, two.ly, { button: 2 });
+    two = null;
+  };
   const endDrag = (x, y, cancelled) => {
     if (!drag) return;
-    const { target, x0, y0, button, moved } = drag;
-    const [ux, uy] = moved ? [x, y] : [x0, y0];
+    const { target, x0, y0, sx, sy, button, moved } = drag;
+    const [ux, uy] = moved ? [x - sx + x0, y - sy + y0] : [x0, y0];
     drag = null;
     if (cancelled) return fire(target, 'pointercancel', ux, uy, { button });
     fire(target, 'pointerup', ux, uy, { button });
@@ -84,69 +111,83 @@ export function createActor() {
     if (!moved && button === 0) fire(target, 'click', ux, uy);
   };
 
-  // state: what interpret.js returns. Returns what to draw: { x, y, mode, box }.
+  // A pose counts once it has been held; a flicker of the label does not reset it at once.
+  const hold = (name, on, dt) => {
+    held[name] = on ? held[name] + dt : Math.max(0, held[name] - dt * 2);
+    if (held[name] === 0) fired[name] = false;
+    if (held[name] >= HOLD && !fired[name]) { fired[name] = true; hooks[name]?.(); }
+    return on ? Math.min(1, held[name] / HOLD) : 0;
+  };
+
+  // state: what interpret.js returns. Returns what to draw: { x, y, mode, box, progress }.
   return (state, dt) => {
     const { primary: p, second: s, span } = state;
     if (!p) {
       endDrag(0, 0, true);
-      two = null; lastY = null; backHeld = 0;
+      endTwo(); lastY = null; trail.length = 0;
+      hold('menu', false, dt); hold('back', false, dt);
       return null;
     }
-    const x = p.x * innerWidth, y = p.y * innerHeight;
+    const x = p.x * innerWidth, y = p.y * innerHeight, now = performance.now();
     const target = resolve(x, y);
     if (!target) return { x, y, mode: 'point', box: null };
-    let mode = 'point';
 
-    const bothPinch = s && p.pinch === 'index' && s.pinch === 'index';
-    const bothOpen = s && p.open && s.open;
-    if (bothPinch || (bothOpen && two?.kind !== 'zoom')) {
+    if (s && p.pinch === 'index' && s.pinch === 'index') {
       endDrag(x, y, true);
       waitRelease = true;
-      const kind = bothPinch ? 'zoom' : 'spread';
-      if (two?.kind !== kind) {
-        const slider = kind === 'spread' ? findSlider() : null;
-        two = { kind, span, slider, value0: slider ? +slider.value : 0 };
-      }
-      if (kind === 'zoom') {
-        const deltaY = -Math.log(span / two.span) * ZOOM_GAIN;
-        two.span = span;
-        if (Math.abs(deltaY) > 0.5) fire(target, 'wheel', x, y, { deltaY });
-      } else if (two.slider) {
-        const change = span - two.span;
-        const travel = Math.abs(change) < SPREAD_DEAD ? 0 : (change - Math.sign(change) * SPREAD_DEAD) * SPREAD_GAIN;
-        const { slider } = two, min = +slider.min || 0, max = +slider.max || 100;
-        const value = Math.round(Math.min(max, Math.max(min, two.value0 + travel * (max - min))));
-        if (value !== +slider.value) {
-          slider.value = value;
-          slider.dispatchEvent(new slider.ownerDocument.defaultView.Event('input', { bubbles: true }));
+      const mx = ((p.x + s.x) / 2) * innerWidth, my = ((p.y + s.y) / 2) * innerHeight;
+      if (!two) two = { kind: null, span, mx, my, target: resolve(mx, my) ?? target };
+      // Hands apart or together zooms; both hands moved the same way turns and tilts. Whichever starts first holds until release.
+      if (!two.kind) {
+        if (Math.abs(Math.log(span / two.span)) > ZOOM_START) two.kind = 'zoom';
+        else if (Math.hypot(mx - two.mx, my - two.my) > TILT_START) {
+          two.kind = 'tilt';
+          fire(two.target, 'pointerdown', two.mx, two.my, { button: 2, buttons: 2 });
         }
       }
-      return { x, y, mode: kind === 'spread' && !two.slider ? 'point' : kind, box: null };
+      if (two.kind === 'zoom') {
+        const deltaY = -Math.log(span / two.span) * ZOOM_GAIN;
+        two.span = span;
+        if (Math.abs(deltaY) > 0.5) fire(two.target, 'wheel', mx, my, { deltaY });
+      } else if (two.kind === 'tilt') fire(two.target, 'pointermove', mx, my, { button: -1, buttons: 2 });
+      two.lx = mx; two.ly = my;
+      return { x: mx, y: my, mode: two.kind ?? 'two', box: null };
     }
-    two = null;
+    endTwo();
     if (waitRelease) {
       if (p.pinch || s?.pinch) return { x, y, mode: 'point', box: null };
       waitRelease = false;
     }
 
+    let mode = 'point', box = null;
     if (p.pinch) {
       const button = p.pinch === 'middle' ? 2 : 0, buttons = button === 2 ? 2 : 1;
       if (!drag) {
-        drag = { target, x0: x, y0: y, button, moved: false };
-        fire(target, 'pointerdown', x, y, { button, buttons });
-        fire(target, 'mousedown', x, y, { button, buttons });
+        const before = trail.find((t) => now - t.at <= REWIND_MS) ?? { x, y, target, near: snap(target, x, y) };
+        const press = before.near ? { target: { ...before.target, el: before.near.el }, x: before.near.x, y: before.near.y } : before;
+        drag = { target: press.target, x0: press.x, y0: press.y, sx: x, sy: y, button, moved: false, age: 0, box: before.near?.box ?? null };
+        fire(drag.target, 'pointerdown', drag.x0, drag.y0, { button, buttons });
+        fire(drag.target, 'mousedown', drag.x0, drag.y0, { button, buttons });
       } else {
-        if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) > CLICK_SLOP) drag.moved = true;
+        drag.age += dt;
+        const far = Math.hypot(x - drag.sx, y - drag.sy);
+        if (!drag.moved && far > (drag.box ? DRAG_OFF_TARGET : drag.age < DRAG_SOON ? DRAG_FAR : DRAG_SLOP)) drag.moved = true;
         if (drag.moved) {
-          fire(drag.target, 'pointermove', x, y, { button: -1, buttons });
-          fire(drag.target, 'mousemove', x, y, { buttons });
+          const mx = x - drag.sx + drag.x0, my = y - drag.sy + drag.y0;
+          fire(drag.target, 'pointermove', mx, my, { button: -1, buttons });
+          fire(drag.target, 'mousemove', mx, my, { buttons });
         }
       }
       mode = drag.moved ? 'drag' : 'press';
+      box = drag.moved ? null : drag.box;
     } else {
       endDrag(x, y, false);
+      const near = snap(target, x, y);
+      trail.push({ at: now, x, y, target, near });
+      while (trail.length && now - trail[0].at > 400) trail.shift();
       fire(target, 'pointermove', x, y);
       fire(target, 'mousemove', x, y);
+      box = near?.box ?? null;
     }
 
     if (p.fist) {
@@ -155,23 +196,9 @@ export function createActor() {
       mode = 'scroll';
     } else lastY = null;
 
-    if (p.victory) {
-      backHeld += dt;
-      mode = 'back';
-      if (backHeld > BACK_HOLD && !backFired) {
-        backFired = true;
-        for (const type of ['keydown', 'keyup']) {
-          target.win.dispatchEvent(new target.win.KeyboardEvent(type, { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
-        }
-      }
-    } else { backHeld = 0; backFired = false; }
-
-    let box = null;
-    const hit = mode === 'point' || mode === 'press' ? target.el.closest?.(CLICKABLE) : null;
-    if (hit) {
-      const r = hit.getBoundingClientRect();
-      box = { x: r.left + target.ox, y: r.top + target.oy, w: r.width, h: r.height };
-    }
-    return { x, y, mode, box, progress: mode === 'back' ? Math.min(1, backHeld / BACK_HOLD) : 0 };
+    const menu = hold('menu', p.pointing, dt), goBack = hold('back', p.thumbDown, dt);
+    if (p.pointing) mode = 'menu';
+    if (p.thumbDown) mode = 'back';
+    return { x, y, mode, box, progress: Math.max(menu, goBack) };
   };
 }

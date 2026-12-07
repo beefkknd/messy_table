@@ -39,8 +39,8 @@ function readHand(hand, memory, aspect, dt) {
   return {
     id: hand.id, x: p.x, y: p.y, pinch, ratio: index,
     fist: !pinch && hand.gesture === 'Closed_Fist',
-    victory: !pinch && hand.gesture === 'Victory',
-    open: !pinch && hand.gesture === 'Open_Palm',
+    pointing: !pinch && hand.gesture === 'Pointing_Up',
+    thumbDown: !pinch && hand.gesture === 'Thumb_Down',
   };
 }
 

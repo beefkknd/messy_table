@@ -1,6 +1,6 @@
 // The hand-gesture page: the existing site in a frame, driven by hands instead of the mouse.
 import { createInterpreter } from './interpret.js';
-import { createActor } from './act.js';
+import { createActor, back } from './act.js';
 import { createPainter } from './draw.js';
 import { loadModel, startCamera } from './tracker.js';
 
@@ -16,7 +16,30 @@ for (const b of document.querySelectorAll('[data-page]')) b.onclick = () => open
 open(new URLSearchParams(location.search).get('page') === 'truck' ? 'truck' : 'port');
 $('g-help-btn').onclick = () => { $('g-help').hidden = !$('g-help').hidden; };
 
-const interpret = createInterpreter(), act = createActor(), paint = createPainter($('g-pointer'), $('g-hands'));
+// The page's own menu, shown as large tiles a hand can hit. A tile presses the real menu entry.
+const tiles = $('g-tiles');
+function tile(title, note, run) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.append(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('small'), { textContent: note }));
+  b.onclick = () => { toggleMenu(false); run(); };
+  return b;
+}
+function toggleMenu(on = tiles.hidden) {
+  tiles.hidden = !on;
+  if (!on) return;
+  let entries = [];
+  try { entries = [...frame.contentDocument.querySelectorAll('#menu button[data-item], #menu button[data-act]:not([data-act=more])')]; } catch { entries = []; }
+  tiles.replaceChildren(
+    ...entries.map((e) => tile(e.querySelector('b')?.textContent ?? e.textContent, e.querySelector('small')?.textContent ?? '', () => e.click())),
+    tile('Back', 'one step back (Escape)', () => back(frame)),
+    tile('Close', 'close this menu', () => {}),
+  );
+}
+$('g-menu-btn').onclick = () => toggleMenu();
+$('g-back-btn').onclick = () => back(frame);
+
+const interpret = createInterpreter(), act = createActor({ menu: () => toggleMenu(), back: () => (tiles.hidden ? back(frame) : toggleMenu(false)) }), paint = createPainter($('g-pointer'), $('g-hands'));
 let lastAt = performance.now(), frames = 0, fps = 0, fpsAt = lastAt, delegate = '';
 
 function onHands(hands, aspect) {
@@ -35,6 +58,7 @@ function onHands(hands, aspect) {
 }
 // For checking the page without a camera: feed it hands by hand.
 window.gestureTest = { feed: (hands) => onHands(hands, 16 / 9) };
+
 
 let model = null;
 const modelReady = loadModel().then((m) => {

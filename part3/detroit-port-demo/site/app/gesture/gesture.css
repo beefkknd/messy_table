@@ -1,4 +1,4 @@
-:root { --ink: #12203f; --gold: #d8a02a; --bar: 34px; }
+:root { --ink: #12203f; --gold: #d8a02a; --bar: 64px; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); font: 13px/1.4 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; color: #fff; }
 #g-frame { position: fixed; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar)); border: 0; background: #fff; }
 #g-pointer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
@@ -8,7 +8,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 #g-video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 
 #g-bar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); display: flex; align-items: center; gap: 8px; padding: 0 10px; box-sizing: border-box; z-index: 10; }
-#g-bar button { font: inherit; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .4); border-radius: 3px; padding: 3px 10px; cursor: pointer; }
+#g-bar button { font: inherit; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .4); border-radius: 4px; padding: 0 18px; height: 48px; min-width: 84px; font-size: 15px; cursor: pointer; }
 #g-bar button.on { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 600; }
 #g-status { margin-left: 8px; opacity: .85; font: 12px ui-monospace, "IBM Plex Mono", Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 
@@ -25,3 +25,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 #g-go { font: inherit; font-weight: 700; font-size: 15px; margin-top: 14px; padding: 9px 18px; border: 0; border-radius: 4px; background: var(--gold); color: var(--ink); cursor: pointer; }
 #g-go:disabled { opacity: .6; cursor: default; }
 #g-note { margin-top: 10px; min-height: 1.4em; color: #ffd98a; }
+
+#g-tiles { position: fixed; inset: 0 0 var(--bar) 0; z-index: 25; display: grid; grid-template-columns: repeat(4, minmax(0, 220px)); grid-auto-rows: 120px; gap: 18px;
+  place-content: center; background: rgba(18, 32, 63, .78); }
+#g-tiles[hidden] { display: none; }
+#g-tiles button { font: inherit; text-align: left; color: #fff; background: var(--ink); border: 2px solid rgba(255, 255, 255, .45); border-radius: 6px; padding: 14px 16px; cursor: pointer; }
+#g-tiles b { display: block; font-size: 18px; margin-bottom: 6px; color: var(--gold); }
+#g-tiles small { font-size: 12px; opacity: .85; }
