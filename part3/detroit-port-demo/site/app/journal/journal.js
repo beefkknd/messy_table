@@ -374,7 +374,7 @@ async function boot() {
   if (q.has('ref')) $('#ref').value = q.get('ref'), $('#ref').dispatchEvent(new Event('input'));
   if (q.get('driver') === 'open' && $('#ref').value) $('#driver [data-act="open"]').click();
   if (q.has('sel')) select(+q.get('sel'), 'url');
-  if (q.get('inspect') === 'full') inspection.ready.then(openInspection);
+  if (q.get('inspect') === 'full' || document.documentElement.dataset.inspect === 'full') inspection.ready.then(openInspection);
   window.__journal = { select, rows, timelineCsv, events, state, inspection, drv };
 }
 

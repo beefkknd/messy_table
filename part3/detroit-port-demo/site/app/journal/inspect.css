@@ -89,3 +89,18 @@ html[data-theme="night"] .i-bar { background: rgba(15, 23, 38, 0.92); }
 .i-pin.x-land { animation: i-land 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes i-land { from { transform-origin: center; scale: 2.2; opacity: 0; } to { scale: 1; opacity: 1; } }
 html.i-locked { overflow: hidden; }
+
+/* unpack sequence: step label, step list */
+.i-step { max-width: 290px; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.i-prev, .i-next { min-width: 30px; padding-left: 6px; padding-right: 6px; }
+.j-inspect.full .i-slider { width: 260px; flex: 0 1 260px; }
+.i-steps { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 4; margin: 0; padding: 6px 0; list-style: none;
+  width: min(420px, calc(100% - 24px)); max-height: min(60%, 520px); overflow-y: auto; background: rgba(251, 252, 253, 0.97);
+  border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 10px 30px rgba(4, 8, 16, 0.25); font-size: 12px; }
+html[data-theme="night"] .i-steps { background: rgba(15, 23, 38, 0.97); }
+.i-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 6px; padding: 5px 12px; cursor: pointer; }
+.i-steps li:hover { background: var(--soft); }
+.i-steps li.on { background: var(--review-bg); box-shadow: inset 3px 0 0 var(--gold); }
+.i-steps li b { font: 600 11px var(--mono); color: var(--muted); }
+
+.i-view.xray .i-prev, .i-view.xray .i-next, .i-view.xray .i-step { display: none; }

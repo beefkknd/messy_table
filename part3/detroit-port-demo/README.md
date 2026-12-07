@@ -7,6 +7,7 @@ that play sample footage, and an inspection view with an X-ray style scan.
 
 Open: `site/app/index.html` (the folder's `index.html` forwards there). Add `?panels=journal` to open with the mock truck showing,
 or `?panels=open` for all panels.
+The truck on its own, with the unpack sequence and the X-ray style scan: `site/app/truck-inspection.html`.
 
 What is real and what is not
 - Real: the layout (roads, lanes, booth positions, buildings, river) from OpenStreetMap; the live tiles, read in your browser from

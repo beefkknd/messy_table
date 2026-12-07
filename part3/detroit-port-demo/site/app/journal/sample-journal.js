@@ -87,7 +87,7 @@ export const cameras = [
 ];
 
 // Inspection findings: entered by an operator (cameras see where a truck went, not what a scanner showed).
-// Places come from truck-inspection.json sample_findings; wording is generic on purpose.
+// Places come from truck-inspection-2.json sample_findings; wording is generic on purpose.
 export const TOOL_NOTE = 'Tool names "Large-scale X-ray (NII)" and "Radiation portal monitor" are standard terms; other tool descriptions are sample wording, to be confirmed.';
 export const findings = [
   { id: 1, part: 'trailer_pallet_05_l', title: 'Inconsistent with manifest', detail: 'Scan image of this pallet differs from the declared goods for the row.', tool: 'Large-scale X-ray (NII)', t: '14:12:05' },

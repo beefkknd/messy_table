@@ -2,17 +2,20 @@
 // model, and in its ragged edge each surface burns away into a cargo-scanner picture (thicker and denser reads
 // brighter, with scan-line grain). Hidden objects from vehicles/glb/xray-objects.{glb,json} exist only in this mode;
 // as the wave clears one it pauses for a beat (inspect.js frames the shape), its amber rim flares and its marker lands.
+// Hidden objects come from xray-objects-2.{glb,json}; the wave runs between the truck's own ends (nose, tail).
 // The dissolve is one noise threshold shared by the solid materials (patched) and the X-ray materials, so the two
 // pictures meet exactly. Alternate replays run the wave back from tail to nose.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJECTS } from './inspect-data.js';
 
 const SWEEP_S = 5.2;
-const NOSE = 5.0, TAIL = -18.9; // three.js x where the wave starts and ends, metres
 const RAGGED = 0.6; // how far the burning edge wanders either side of the wave's centre, metres
 // how dense each part reads: shells faint, running gear and engine heavy
 // (cargo kept faint and see-through, so the hidden shapes are the densest things in the picture)
-const DENSITY = [[/wheel|spare/, 0.9], [/engine|frame/, 0.9], [/tank/, 0.7], [/pallet/, 0.2], [/floor|bunk|interior/, 0.4], [/stack/, 0.55], [/door|wall|roof|shell|hood/, 0.3]];
+// (the new cargo is many cartons and the trailer walls are ribbed, so both read fainter than the old blocks did)
+const DENSITY = [[/wheel/, 0.9], [/engine|frame|chassis|fifth/, 0.9], [/battery/, 0.8], [/tank/, 0.7], [/pallet|crate|pipes|airbag|strap|load_bar/, 0.07],
+  [/floor|bunk|interior/, 0.3], [/stack/, 0.55], [/trailer_(roof|wall|front|door)/, 0.14], [/door|cab|sleeper|hood/, 0.3]];
 
 // world-space value noise; xrPassed > 0 where the wave has passed this point
 const NOISE = `
@@ -27,6 +30,7 @@ const NOISE = `
     float n = xrNoise(w * 1.7) * 0.65 + xrNoise(w * 4.3 + 7.0) * 0.35;
     return uDir * (w.x - uScanX) + (n - 0.5) * 2.0 * ${RAGGED.toFixed(2)};
   }
+  vec4 glowOut(vec3 c) { c = max(c, 0.0); return vec4(c, min(1.0, max(c.r, max(c.g, c.b)))); }
   vec3 xrHeat(float k) { return mix(mix(vec3(0.04, 0.31, 0.45), vec3(0.16, 0.71, 0.89), smoothstep(0.0, 0.5, k)), vec3(1.0), smoothstep(0.55, 1.0, k)); }`;
 
 const VERT = `
@@ -54,11 +58,13 @@ const FRAG = `
     float burn = 1.0 - smoothstep(0.0, 0.55, d);
     col += xrHeat(burn) * burn * 1.6;
     col = mix(col, vec3(1.25, 0.86, 0.24), clamp(pow(f, 1.6) * uRim * 0.55, 0.0, 0.92)); // amber rim on a found shape
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = glowOut(col);
   }`;
 
-// adds light to the colour only, leaving the canvas alpha alone, so the glow lands on the page's own background
-const ADD = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+// Adds light. The canvas is transparent over the page's own background and the browser composites it as premultiplied
+// alpha, so a glow must also add alpha at least as large as its brightest channel: colour written with alpha 0 is
+// dropped by the GPU compositor (the scan vanished in a real window while headless Chrome still showed it).
+const ADD = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor };
 
 function xrayMaterial(shared, density, base = 0.09) {
   return new THREE.ShaderMaterial({
@@ -87,10 +93,10 @@ function patchSolid(mat, shared) {
 // Hidden objects: the json lists them (name, kind, label, where, tool, status, material, centre_m, size_m,
 // hide_parts); the glb holds their shapes in the truck's own frame. Without the files the scan simply finds nothing.
 async function readObjects(base) {
-  const r = await fetch(base + 'xray-objects.json').catch(() => null);
+  const r = await fetch(base + OBJECTS + '.json').catch(() => null);
   if (!r?.ok) return { list: [], glb: null };
   const j = await r.json();
-  const glb = await new GLTFLoader().loadAsync(base + 'xray-objects.glb').catch((e) => (console.error('xray-objects.glb:', e), null));
+  const glb = await new GLTFLoader().loadAsync(base + OBJECTS + '.glb').catch((e) => (console.error(`${OBJECTS}.glb:`, e), null));
   return { list: glb && Array.isArray(j.objects) ? j.objects : [], glb };
 }
 
@@ -105,7 +111,7 @@ function waveSheets(shared) {
       float n = xrNoise(vec3(p * vec2(3.0, 4.0) + vec2(uSeed, -uTime * 0.9), uTime * 0.35)) * 0.7 + xrNoise(vec3(p * 9.0, uTime + uSeed)) * 0.3;
       float edge = (1.0 - smoothstep(0.18, 0.5, abs(p.x - 0.5))) * (1.0 - smoothstep(0.3, 0.5, abs(p.y - 0.5)));
       float k = edge * (0.35 + 0.9 * n);
-      gl_FragColor = vec4(xrHeat(k) * k * 0.55 * uGlow, 1.0);
+      gl_FragColor = glowOut(xrHeat(k) * k * 0.55 * uGlow);
     }`;
   const g = new THREE.Group();
   [-0.45, 0, 0.45].forEach((off, k) => {
@@ -134,7 +140,13 @@ function sparks(count) {
   grd.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = grd;
   x.fillRect(0, 0, 64, 64);
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.22, map: new THREE.CanvasTexture(c), vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, ...ADD }));
+  const mat = new THREE.PointsMaterial({ size: 0.22, map: new THREE.CanvasTexture(c), vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, ...ADD });
+  // a spark's alpha follows its brightness (see ADD), so a fading spark fades out instead of leaving a dark dot
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <premultiplied_alpha_fragment>',
+      'gl_FragColor.rgb *= gl_FragColor.a;\n gl_FragColor.a = min(1.0, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)));');
+  };
+  const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
   const life = new Float32Array(count).fill(-1), vel = new Float32Array(count * 3);
   const hot = new THREE.Color('#ffffff'), mid = new THREE.Color('#2ab4e2'), cool = new THREE.Color('#0b4f74'), tmp = new THREE.Color();
@@ -169,7 +181,8 @@ function sparks(count) {
 }
 
 // onPass(find) is called as the wave clears a hidden shape; hold(s) pauses the wave for that beat.
-export function createXray({ scene, root, parts, base, solidMaterials, onPass }) {
+export function createXray({ scene, root, parts, base, solidMaterials, onPass, ends }) {
+  const [NOSE, TAIL] = ends; // three.js x where the wave starts and ends, metres
   const shared = { uScanX: { value: NOSE }, uDir: { value: 1 }, uWave: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 1 } };
   for (const m of solidMaterials) patchSolid(m, shared);
 
@@ -198,7 +211,7 @@ export function createXray({ scene, root, parts, base, solidMaterials, onPass })
     state.found = list.map((o, k) => ({ o, k, node: glb.scene.getObjectByName(o.name) })).filter((x) => x.node).map(({ o, k, node }) => {
       root.attach(node); // same frame as the truck, so its world placement carries over
       // a solid, bright body; metal reads denser than organic
-      const mat = xrayMaterial(shared, /metal/.test(o.material || '') ? 0.95 : 0.75, 0.6);
+      const mat = xrayMaterial(shared, /metal/.test(o.class || o.material || '') ? 0.95 : 0.75, 0.6);
       const line = new THREE.LineBasicMaterial({ color: '#e3a72b', toneMapped: false, transparent: true, depthWrite: false, opacity: 0 });
       node.traverse((m) => {
         if (!m.isMesh) return;
