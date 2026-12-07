@@ -419,7 +419,7 @@ export function createInspection(section, { findings, recordedBy, toolNote, find
     $('.i-step').setAttribute('aria-expanded', 'false');
     apply();
   });
-  $('.i-xray').onclick = () => setScan(!xray.on && !state.scanWanted);
+  $('.i-xray').onclick = () => { $('.i-xray').classList.add('tried'); setScan(!xray.on && !state.scanWanted); };
   $('.i-replay').onclick = () => {
     $('.i-replay').hidden = true;
     xray.start();

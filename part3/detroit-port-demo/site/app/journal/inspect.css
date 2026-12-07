@@ -104,3 +104,11 @@ html[data-theme="night"] .i-steps { background: rgba(15, 23, 38, 0.97); }
 .i-steps li b { font: 600 11px var(--mono); color: var(--muted); }
 
 .i-view.xray .i-prev, .i-view.xray .i-next, .i-view.xray .i-step { display: none; }
+
+/* Hint above the X-ray button until it has been pressed once. */
+.i-xray { position: relative; }
+.i-xray:not(:disabled):not(.tried)::after { content: "Try the X-ray scan  \2193"; position: absolute; left: 50%; bottom: calc(100% + 12px);
+  transform: translateX(-50%); padding: 5px 10px; border-radius: 3px; background: #d8a02a; color: #12203f; font-weight: 700;
+  letter-spacing: .04em; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(18, 32, 63, .25); animation: i-hint 1.2s ease-in-out infinite; }
+@keyframes i-hint { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 5px); } }
+@media print { .i-xray::after { display: none; } }
