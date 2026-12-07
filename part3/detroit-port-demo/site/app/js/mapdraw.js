@@ -1,6 +1,6 @@
 // Drawing for the 2D map and the 3D view's radar: a dark base, bold simple roads, bright live markers.
 // Views map site metres to the canvas with an optional rotation (radar turns with the camera).
-import { DEG } from './geo.js';
+import { DEG, exitRoadName } from './geo.js';
 import { KIND_COLOUR, cameraReach } from './label3d.js';
 
 // One palette with a day end and a night end; setMapTheme(dark) blends between them so the map layer, the
@@ -400,7 +400,8 @@ function drawExits(g, t, view, site) {
     if (road && road.points.length > 1) {
       const m = road.points[Math.floor(road.points.length / 2)];
       const [RX, RY] = t.toScreen(m[0], m[1]);
-      text(g, `I-75 · ${e.joins_name || ''}`.replace(/ · $/, ''), RX + 8, RY + 4);
+      const name = exitRoadName(e);
+      if (name) text(g, name, RX + 8, RY + 4);
     }
   }
 }

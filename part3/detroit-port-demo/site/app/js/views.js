@@ -10,8 +10,23 @@ function spring(cur, vel, goal, dt, omega) {
   cur.copy(goal).add(x.add(tmp).multiplyScalar(exp));
 }
 
-export function savedViews(plaza) {
-  const views = [{ id: 'site', name: 'Whole site', key: '1', pos: [-430, 400, 250], target: [-70, 0, 120] }];
+// Gordie Howe's whole-site view was framed by hand; other sites fit theirs to meta.plaza_bounds_m.
+const FRAMED = { 'gordie-howe': { pos: [-430, 400, 250], target: [-70, 0, 120] } };
+
+// Looks at the bounds' centre from the west-south-west, 46 degrees down as the framed view does, far enough back
+// for the longer side to fill about three quarters of the 42 degree view.
+function fitBounds(b) {
+  if (!Array.isArray(b) || b.length !== 4) return FRAMED['gordie-howe'];
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, span = Math.max(b[2] - b[0], b[3] - b[1], 200);
+  const dist = Math.min(2600, (0.75 * span) / 2 / Math.tan(21 * DEG));
+  const pitch = 46 * DEG, yaw = Math.atan2(130, -360);
+  const hz = dist * Math.cos(pitch);
+  return { pos: [cx + hz * Math.cos(yaw), dist * Math.sin(pitch), -cy + hz * Math.sin(yaw)], target: [cx, 0, -cy] };
+}
+
+export function savedViews(plaza, meta = {}) {
+  const whole = FRAMED[meta.id] || fitBounds(meta.plaza_bounds_m);
+  const views = [{ id: 'site', name: 'Whole site', key: '1', ...whole }];
   plaza.rows.forEach((row, i) => {
     const [cx, cy] = row.centre;
     const back = 95, side = 50, h = row.h * DEG;

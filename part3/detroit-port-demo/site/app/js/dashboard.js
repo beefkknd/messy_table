@@ -1,6 +1,6 @@
 // The dashboard frame: LIVE tiles from CBP on the left, SIMULATED tiles from the running traffic at the bottom.
 // The two groups are drawn and labelled separately and never share a tile.
-import { COMPARE, PORT } from './live.js';
+import { COMPARE } from './live.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const NR = '<span class="nr">not reported</span>';
@@ -35,8 +35,8 @@ function hourlyChart(h, nowHour) {
     <div class="legend"><i class="car"></i>Cars today <i class="truck"></i>Trucks today <i class="avg"></i>Average</div>`;
 }
 
-export function renderLive(el, state, { nowHour, linked }) {
-  const c = state.crossings.get(PORT);
+export function renderLive(el, state, { port, nowHour, linked, sim = true, lanes = {} }) {
+  const c = port ? state.crossings.get(port) : null;
   const tag = state.source === 'live' ? '<span class="chip live">Live · border patrol feed</span>' : state.source === 'saved' ? '<span class="chip saved">Saved reading</span>' : '<span class="chip off">No data</span>';
   const when = state.source === 'saved' && state.fetchedAt ? `Saved ${state.fetchedAt.toLocaleString('en-US', { timeZone: 'America/Detroit', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '';
   const updated = c?.cars.updated || c?.trucks.updated;
@@ -44,15 +44,15 @@ export function renderLive(el, state, { nowHour, linked }) {
     ${!c ? `<div class="tile">${NR}</div>` : `
     <div class="tile status ${c.status && /open/i.test(c.status) ? 'ok' : 'warn'}"><h6>Port status</h6><div class="big">${show(esc(c.status))}</div>
       <div class="sub">Feed update: <b>${updated ? esc(updated) : NR}</b>${when ? `<br>${esc(when)}` : ''}</div></div>
-    <div class="pair">${laneTile('Truck lanes', c.trucks, 15)}${laneTile('Car lanes', c.cars, 21)}</div>`}
+    <div class="pair">${laneTile('Truck lanes', c.trucks, lanes.commercial || null)}${laneTile('Car lanes', c.cars, lanes.passenger || null)}</div>`}
     <div class="tile"><h6>Wait by hour today (minutes)</h6>${hourlyChart(state.hourly, nowHour)}</div>
     <div class="tile"><h6>Detroit crossings</h6><table class="cmp"><tr><th></th><th>Cars</th><th>Trucks</th></tr>
       ${COMPARE.map(([p, name]) => {
         const x = state.crossings.get(p);
         const cell = (l) => (l ? `${l.open == null ? '–' : l.open}/${l.max ?? '–'} · ${delayText(l)}` : NR);
-        return `<tr class="${p === PORT ? 'me' : ''}"><td>${esc(name)}</td><td>${x ? cell(x.cars) : NR}</td><td>${x ? cell(x.trucks) : NR}</td></tr>`;
+        return `<tr class="${p === port ? 'me' : ''}"><td>${esc(name)}</td><td>${x ? cell(x.cars) : NR}</td><td>${x ? cell(x.trucks) : NR}</td></tr>`;
       }).join('')}</table><div class="sub">lanes open / maximum · delay</div></div>
-    <div class="note">${linked ? 'Linked: the simulation opens as many booths as the feed reports open.' : 'Simulation runs all booths open.'}</div>
+    ${sim ? `<div class="note">${linked ? 'Linked: the simulation opens as many booths as the feed reports open.' : 'Simulation runs all booths open.'}</div>` : ''}
     <div class="src">Source: public border wait times feed</div>`;
 }
 

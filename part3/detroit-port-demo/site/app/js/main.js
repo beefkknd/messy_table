@@ -1,6 +1,6 @@
 // Boot: load the site's data and models, build the scene, run the simulation and the render loop.
 import * as THREE from 'three';
-import { loadSite, loadManifest } from './data.js';
+import { loadSite, loadManifest, DEFAULT_SITE, SiteNotFound } from './data.js';
 import { makeProjection, DEG } from './geo.js';
 import { createStage } from './stage.js';
 import { createDaylight } from './daylight.js';
@@ -37,10 +37,7 @@ import { createFly } from './fly.js';
 import { createVehicleCard } from './vehicle-card.js';
 import { createWorldTags } from './places3d.js';
 import { windowGlassExtra } from './buildings.js';
-import { createJournalMock } from './journal-mock.js';
-import { createCameras } from './cameras.js';
 import { loadPublic, createPublicMarks } from './public3d.js';
-import { createDetailLayer } from './detail-layer.js';
 import { disclaimerHtml, wireDisclaimers } from '../journal/disclaimer.js';
 
 // the Unofficial demo chip beside the simulated-traffic tag, there from the first paint
@@ -80,9 +77,23 @@ const smoothstep = (a, b, x) => {
 };
 
 async function boot() {
-  const siteId = new URLSearchParams(location.search).get('site') || 'gordie-howe';
+  const siteId = new URLSearchParams(location.search).get('site') || DEFAULT_SITE;
   const [data, kitManifest, fleetManifest] = await Promise.all([loadSite(siteId), loadManifest('../../model/glb/manifest.json'), loadManifest('../../vehicles/glb/manifest.json')]);
   const { site, places } = data;
+  // The sample truck journal and the pole cameras exist only where the site asks for them; otherwise their code,
+  // stills and footage are never loaded.
+  const { features, cbp_port: cbpPort } = site.meta;
+  // the shared statement speaks of the sample truck and footage; a site without them gets its own
+  if (!features.journal && !features.cameras) {
+    const text = 'Unofficial demo. Not affiliated with, approved by or connected to any government agency or the crossing\'s owners or operators. '
+      + `The site layout comes from public map data.${site.routes.length ? ' Traffic is simulated.' : ''}`;
+    for (const p of document.querySelectorAll('.topbar .dsc-pop')) p.textContent = text;
+  }
+  const extras = Promise.all([
+    features.journal ? import('./journal-mock.js') : null,
+    features.journal ? import('./detail-layer.js') : null,
+    features.cameras ? import('./cameras.js') : null,
+  ]);
   const dataBase = data.stub ? './dev-stub/' : `../data/${siteId}/`;
   const projection = makeProjection(site.meta);
 
@@ -239,19 +250,20 @@ async function boot() {
     },
   });
   const radar = createRadar(document.getElementById('radar'), mapData, stage, { goTo: (x, y) => mover.flyToPoint(x, y, stage.camera.position.distanceTo(stage.controls.target)) });
-  const views = savedViews(plaza);
+  const views = savedViews(plaza, site.meta);
   const card = createVehicleCard(document.getElementById('vcard'), { traffic, site, onFollow: Object.assign((v) => app.follow(v), { following: () => followed }), onClose: () => (inspected = null) });
   const fly = createFly(stage, (on, speed) => ui.showFly(on, speed));
   const buildingTags = createWorldTags(tagLayer, buildings.named.map(({ b, at, h }) => ({ id: b.id, name: b.name, x: at[0], y: at[1], z: h + 3 })), stage, 'bld-tag');
   const roadTags = createWorldTags(tagLayer, signs.roadNames, stage, 'road-tag', 4000);
   const ui = createUi({ app, views, mover, traffic, daylight, mapView, labelPanel, site, data, fly });
+  const [journalMod, detailMod, camerasMod] = await extras;
   // The dossier slides in over the page (detail-layer.js); while it covers the scene, the scene, traffic and videos rest.
   let covered = false;
   const restingVideos = new Set();
-  const detail = createDetailLayer({
+  const detail = detailMod?.createDetailLayer({
     onCover: (on) => {
       covered = on;
-      cams.setCovered(on);
+      cams?.setCovered(on);
       if (on) {
         for (const v of document.querySelectorAll('#jm-cards video')) if (!v.paused) (restingVideos.add(v), v.pause());
       } else {
@@ -260,16 +272,18 @@ async function boot() {
       }
     },
   });
-  const journalMock = createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl: document.getElementById('jpanel'), layer: document.getElementById('jm-layer'), cardLayer: document.getElementById('jm-cards'),
+  const journalMock = journalMod?.createJournalMock({ stage, scene, mover, mapView, ui, fleet, site, root, panelEl: document.getElementById('jpanel'), layer: document.getElementById('jm-layer'), cardLayer: document.getElementById('jm-cards'),
     openDetail: (i) => detail.open(i),
     onFold: () => requestAnimationFrame(() => {
       measureInsets();
       journalMock.relayout();
     }) });
-  ui.onLayout(() => journalMock.sync());
-  ui.onLayout(() => requestAnimationFrame(() => journalMock.relayout()));
-  const cams = createCameras({ scene, stage, mapView, root, layer: document.getElementById('cam-layer'), panelEl: document.getElementById('cam-panel') });
-  ui.onLayout(() => cams.sync());
+  if (journalMock) {
+    ui.onLayout(() => journalMock.sync());
+    ui.onLayout(() => requestAnimationFrame(() => journalMock.relayout()));
+  }
+  const cams = camerasMod?.createCameras({ scene, stage, mapView, root, layer: document.getElementById('cam-layer'), panelEl: document.getElementById('cam-panel') });
+  if (cams) ui.onLayout(() => cams.sync());
   const publicMarks = createPublicMarks({ layer: document.getElementById('pub-layer'), stage, mapView, list: data.stub ? [] : await loadPublic(`${dataBase}public.json`) });
   // markers and cards over the scene pass the wheel through, so zooming works with the pointer on them
   for (const id of ['jm-layer', 'jm-cards', 'cam-layer', 'pub-layer', 'tags']) {
@@ -304,19 +318,25 @@ async function boot() {
   });
   daylight.apply(true);
 
+  const hasTraffic = site.routes.length > 0;
+  const laneCount = (g) => site.lanes.filter((l) => l.group === g).length;
+  const drawLive = () => renderLive(document.getElementById('live'), liveState, {
+    port: cbpPort, sim: hasTraffic, lanes: { passenger: laneCount('passenger'), commercial: laneCount('commercial') },
+    nowHour: Math.floor(localDay(site.meta.timezone || 'America/Detroit').nowMinutes / 60), linked: ui.linked && !!openCounts(),
+  });
   const live = createLive({
-    snapshotUrl: `${dataBase}waits-snapshot.json`, dayIso: () => localDay(site.meta.timezone || 'America/Detroit').iso,
+    port: cbpPort, snapshotUrl: `${dataBase}waits-snapshot.json`, dayIso: () => localDay(site.meta.timezone || 'America/Detroit').iso,
     onUpdate: (state) => {
       liveState = state;
       applyLink();
-      renderLive(document.getElementById('live'), state, { nowHour: Math.floor(localDay(site.meta.timezone || 'America/Detroit').nowMinutes / 60), linked: ui.linked && !!openCounts() });
+      drawLive();
     },
   });
   let liveState = null;
   const simStats = createSimStats(document.getElementById('simstats'), traffic, site);
   // Open as many booths per group as CBP reports open (the middle lanes of each line); otherwise all open.
   function openCounts() {
-    const c = liveState?.crossings.get('380102');
+    const c = cbpPort ? liveState?.crossings.get(cbpPort) : null;
     if (!c || c.cars.open == null || c.trucks.open == null) return null;
     return { passenger: c.cars.open, commercial: c.trucks.open };
   }
@@ -344,7 +364,7 @@ async function boot() {
   }
   ui.onLink(() => {
     applyLink();
-    if (liveState) renderLive(document.getElementById('live'), liveState, { nowHour: Math.floor(localDay(site.meta.timezone || 'America/Detroit').nowMinutes / 60), linked: ui.linked && !!openCounts() });
+    if (liveState) drawLive();
   });
 
   for (const o of scene.children) if ((o.isMesh || o.isLineSegments || o.isGroup) && o.renderOrder > -50 && o !== ring) flatList.push(o);
@@ -355,8 +375,8 @@ async function boot() {
   };
   jump(views[0]);
   ui.applyParams(new URLSearchParams(location.search), jump);
-  journalMock.sync();
-  cams.sync();
+  journalMock?.sync();
+  cams?.sync();
   document.getElementById('loading').remove();
 
   const clock = new THREE.Clock();
@@ -437,8 +457,8 @@ async function boot() {
     places3d.update(selectedId, true);
     buildingTags.update();
     roadTags.update();
-    journalMock.update(dt);
-    cams.update();
+    journalMock?.update(dt);
+    cams?.update();
     publicMarks.update();
     stage.composer.render();
     mapView.draw();
@@ -459,7 +479,7 @@ async function boot() {
       worst = Math.max(worst, now - last);
       last = now;
       if (now - t0 >= 1000) {
-        meter.textContent = `${Math.round((n * 1000) / (now - t0))} fps · worst ${Math.round(worst)} ms · ${__port.cams.playing} playing`;
+        meter.textContent = `${Math.round((n * 1000) / (now - t0))} fps · worst ${Math.round(worst)} ms · ${__port.cams?.playing ?? 0} playing`;
         n = worst = 0;
         t0 = now;
       }
@@ -473,9 +493,14 @@ async function boot() {
 }
 
 boot().catch((e) => {
-  console.error(e);
   const el = document.getElementById('loading');
+  if (e instanceof SiteNotFound) {
+    console.warn(e.message);
+    document.title = 'Site data not found · Port viewer · unofficial demo';
+    document.getElementById('site-sub').textContent = 'site data not found';
+  } else console.error(e);
   if (!el) return;
-  el.innerHTML = '<div class="fail"><b>The page could not load the site.</b><span></span></div>';
+  el.innerHTML = `<div class="fail"><b>${e instanceof SiteNotFound ? 'Site data not found.' : 'The page could not load the site.'}</b><span></span>`
+    + '<a class="fail-link" href="../../index.html">All sites</a></div>';
   el.querySelector('span').textContent = String(e.message || e);
 });

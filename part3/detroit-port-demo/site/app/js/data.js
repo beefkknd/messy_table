@@ -57,18 +57,38 @@ function checkPlaces(places, warn) {
   return good.map((p) => ({ ...p, group: GROUPS.includes(p.group) ? p.group : 'service', distance_m: Number.isFinite(p.distance_m) ? p.distance_m : Math.hypot(p.x, p.y) }));
 }
 
+// The page's default site; only it may fall back to the dev stub (which is a Gordie Howe stand-in).
+export const DEFAULT_SITE = 'gordie-howe';
+const OLD_DEFAULTS = { 'gordie-howe': { cbp_port: '380102', features: { journal: true, cameras: true } } };
+
+export class SiteNotFound extends Error {}
+
+// meta.cbp_port and meta.features arrived after Gordie Howe's first files; until a site's file has them, Gordie Howe
+// keeps what it always had and any other site gets no port and no sample features.
+function withDefaults(meta) {
+  const old = OLD_DEFAULTS[meta.id] || { cbp_port: null, features: { journal: false, cameras: false } };
+  const f = meta.features || old.features;
+  return { ...meta, cbp_port: meta.cbp_port != null ? String(meta.cbp_port) : old.cbp_port, features: { journal: !!f.journal, cameras: !!f.cameras } };
+}
+
 export async function loadSite(siteId) {
   const warnings = [];
   const warn = (m) => {
     warnings.push(m);
     console.warn(m);
   };
+  if (!/^[a-z0-9-]{1,64}$/.test(siteId)) throw new SiteNotFound(`No site called "${siteId}".`);
   const real = `../data/${siteId}/`;
-  const site = await firstOf([`${real}site.json`, './dev-stub/site.json']);
-  const places = await firstOf([`${real}places.json`, './dev-stub/places.json']).catch(() => ({ url: null, json: [] }));
+  const canStub = siteId === DEFAULT_SITE;
+  const site = await firstOf(canStub ? [`${real}site.json`, './dev-stub/site.json'] : [`${real}site.json`]).catch((e) => {
+    throw new SiteNotFound(`No data for the site "${siteId}" (${e.message}).`);
+  });
+  const places = await firstOf(canStub ? [`${real}places.json`, './dev-stub/places.json'] : [`${real}places.json`]).catch(() => ({ url: null, json: [] }));
   const stub = site.url.includes('dev-stub') || (places.url || '').includes('dev-stub');
   if (stub) warn('Using the development stub data (site/app/dev-stub); the real site files were not found.');
-  return { site: checkSite(site.json, warn), places: checkPlaces(places.json, warn), stub, sources: { site: site.url, places: places.url }, warnings };
+  const checked = checkSite(site.json, warn);
+  checked.meta = withDefaults(checked.meta);
+  return { site: checked, places: checkPlaces(places.json, warn), stub, sources: { site: site.url, places: places.url }, warnings };
 }
 
 export async function loadManifest(url) {

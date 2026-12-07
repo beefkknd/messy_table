@@ -2,7 +2,7 @@
 // bridge end, a split gantry where routes part for the two exits, a large gantry at each exit (from meta.exits),
 // and the freeway's name as a floating tag over the backdrop. Wording comes from the data; nothing else is invented.
 import * as THREE from 'three';
-import { DEG, samplePath, pointAt } from './geo.js';
+import { DEG, samplePath, pointAt, exitRoadName } from './geo.js';
 import { signTexture } from './textures.js';
 
 const WHITE = new THREE.MeshStandardMaterial({ color: '#f1f1ee', roughness: 0.6 });
@@ -206,7 +206,7 @@ export function buildSigns(scene, site, plaza) {
     const road = site.roads.find((r) => r.id === e.joins);
     if (!road || road.points.length < 2) continue;
     const m = road.points[Math.floor(road.points.length / 2)];
-    roadNames.push({ id: e.id, name: `I-75 · ${e.joins_name || 'freeway'}`, x: m[0], y: m[1], z: 8 });
+    roadNames.push({ id: e.id, name: exitRoadName(e, 'freeway'), x: m[0], y: m[1], z: 8 });
   }
 
   return {

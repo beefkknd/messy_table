@@ -2,7 +2,6 @@
 // marked fallback. Empty fields stay null ("not reported"); nothing is filled in.
 const FEED = 'https://bwt.cbp.gov/api/bwtnew';
 const GRAPH = (port, iso) => `https://bwt.cbp.gov/api/bwtwaittimegraph/03${port}/${iso}`;
-export const PORT = '380102';
 export const COMPARE = [['380102', 'Gordie Howe Bridge'], ['380001', 'Ambassador Bridge'], ['380002', 'Windsor Tunnel']];
 
 const num = (v) => (v === '' || v == null || !Number.isFinite(+v) ? null : +v);
@@ -40,7 +39,7 @@ function hourly(json) {
   return { trucks: pick(row?.commercial_time_slots?.commercial_slot), cars: pick(row?.private_time_slots?.private_slot ?? row?.passenger_time_slots?.passenger_slot) };
 }
 
-export function createLive({ snapshotUrl, dayIso, onUpdate }) {
+export function createLive({ port, snapshotUrl, dayIso, onUpdate }) {
   const state = { source: null, fetchedAt: null, crossings: new Map(), hourly: null, error: null };
   async function refresh() {
     try {
@@ -62,7 +61,7 @@ export function createLive({ snapshotUrl, dayIso, onUpdate }) {
       }
     }
     try {
-      state.hourly = hourly(await getJson(GRAPH(PORT, dayIso())));
+      state.hourly = port ? hourly(await getJson(GRAPH(port, dayIso()))) : null;
     } catch {
       state.hourly = null;
     }

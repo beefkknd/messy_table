@@ -1,11 +1,15 @@
-# Detroit port demo: Gordie Howe International Bridge, U.S. port of entry
+# Detroit ports of entry demo: Gordie Howe International Bridge, Ambassador Bridge, Detroit-Windsor Tunnel
+
+`index.html` lists the three sites. The Ambassador Bridge and the Detroit-Windsor Tunnel are built from OpenStreetMap by the same
+code as Gordie Howe, without hand tracing and without the sample truck; which lanes are for trucks is partly a guess there, and
+each site's `site.json` says what was estimated (`meta.notes`). The rest of this page describes the Gordie Howe site.
 
 A browser model of a real land border crossing, built from public data only: the site with its 36 inspection lanes and booths,
 simulated traffic, time-of-day light, a map view, a labelling tool with JSON export, live border wait times, and a sample
 "vehicle journal" for one mock truck (menu, Journal, Mock truck): its events spread over the map as flags, cameras on the map
 that play sample footage, and an inspection view with an X-ray style scan.
 
-Open: `site/app/index.html` (the folder's `index.html` forwards there). Add `?panels=journal` to open with the mock truck showing,
+Open: `site/app/index.html` (add `?site=ambassador-bridge` or `?site=detroit-windsor-tunnel` for the other two). Add `?panels=journal` to open with the mock truck showing,
 or `?panels=open` for all panels.
 The truck on its own, with the unpack sequence and the X-ray style scan: `site/app/truck-inspection.html`.
 A trial that drives the same pages with hand gestures through the camera: `site/app/gesture.html` (the picture stays in the browser).

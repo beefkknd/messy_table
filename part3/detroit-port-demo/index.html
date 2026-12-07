@@ -1,5 +1,99 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Detroit port demo</title>
-<meta http-equiv="refresh" content="0; url=site/app/index.html">
-<a href="site/app/index.html">Open the Gordie Howe port of entry demo</a>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detroit ports of entry · unofficial demo</title>
+<link rel="icon" href="site/app/img/port-icon.png">
+<link rel="stylesheet" href="site/app/css/theme.css">
+<style>
+  :root { --ink: #121c33; --muted: #66728a; --line: #d3d9e2; --bg: #e9ecf0; --tile: #fbfcfd; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  .bar { height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 12px; background: #f8f9fb; box-shadow: 0 1px 0 var(--gold); }
+  .bar img { width: 30px; height: 30px; }
+  .bar b { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+  .tag { margin-left: auto; padding: 3px 7px; border: 1px solid var(--line); border-radius: 2px; color: var(--muted);
+    font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+  main { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 44px 0 32px; flex: 1; }
+  h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.005em; }
+  .lede { margin: 8px 0 28px; max-width: 640px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .sites { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { display: flex; flex-direction: column; height: 100%; background: var(--tile); border: 1px solid var(--line); border-radius: 4px;
+    color: inherit; text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+  a.card:hover, a.card:focus-visible { border-color: var(--cyan); box-shadow: 0 8px 24px rgba(18, 28, 51, 0.12); transform: translateY(-1px); outline: none; }
+  .pic { aspect-ratio: 16 / 10; background: #dde2e8; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pic img.backdrop { filter: saturate(0.85); }
+  .pic img.ui { transform: scale(1.07); transform-origin: 50% 100%; } /* a screenshot of the page: its top bar falls outside the frame */
+  .txt { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .txt b { font-size: 15.5px; font-weight: 600; }
+  .txt small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .go { margin-top: auto; padding-top: 10px; font: 600 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+  .go::after { content: " \203A"; color: var(--gold); }
+  .card.wait .pic img { filter: grayscale(1) contrast(0.85); opacity: 0.5; }
+  .card.wait .go { color: var(--muted); }
+  .card.wait .go::after { content: ""; }
+  footer { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 14px 0 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .err { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="site/app/img/port-icon.png" alt="">
+  <b>Detroit ports of entry</b>
+  <span class="tag" title="Not affiliated with, approved by or connected to any government agency or the crossings' owners or operators">Unofficial demo · public data</span>
+</header>
+<main>
+  <h1>Detroit ports of entry</h1>
+  <p class="lede">The three U.S. ports of entry on the Detroit River, each as a 3D model and map built from public map data, with the border wait times published for each crossing.</p>
+  <ul class="sites" id="sites"></ul>
+</main>
+<footer>Site layouts from OpenStreetMap (ODbL). Wait times from the public border wait times feed. Traffic on the sites is simulated. Not affiliated with any government agency.</footer>
+<script type="module">
+  const list = document.getElementById('sites');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  // A site is ready when its site.json answers; only the headers are waited for, the body is not read.
+  async function ready(id) {
+    const ctl = new AbortController();
+    try {
+      const r = await fetch(`site/data/${id}/site.json`, { cache: 'no-cache', signal: ctl.signal });
+      return r.ok;
+    } catch {
+      return false;
+    } finally {
+      ctl.abort();
+    }
+  }
+
+  function card(s, ok) {
+    // a site still being built has no backdrop yet: its card shows an empty frame
+    const pic = s.picture || (ok ? `site/data/${s.id}/backdrop.png` : null);
+    const inner = `<div class="pic">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" class="${s.picture ? 'ui' : 'backdrop'}">` : ''}</div>
+      <div class="txt"><b>${esc(s.name)}</b><small>${esc(s.line)}</small><span class="go">${ok ? 'Open the site' : 'Being built'}</span></div>`;
+    const li = document.createElement('li');
+    li.innerHTML = ok ? `<a class="card" href="site/app/index.html?site=${encodeURIComponent(s.id)}">${inner}</a>` : `<div class="card wait" aria-disabled="true">${inner}</div>`;
+    li.querySelector('img')?.addEventListener('error', (e) => {
+      const img = e.currentTarget;
+      if (img.dataset.tried || !ok) return img.remove();
+      img.dataset.tried = '1';
+      img.className = 'backdrop';
+      img.src = `site/data/${s.id}/backdrop.png`;
+    });
+    return li;
+  }
+
+  try {
+    const r = await fetch('site/data/sites.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`sites.json: HTTP ${r.status}`);
+    const sites = (await r.json()).filter((s) => s && /^[a-z0-9-]+$/.test(s.id) && s.name);
+    const ok = await Promise.all(sites.map((s) => ready(s.id)));
+    list.replaceChildren(...sites.map((s, i) => card(s, ok[i])));
+  } catch (e) {
+    list.innerHTML = `<li class="err">The list of sites could not be loaded (${esc(e.message)}).</li>`;
+  }
+</script>
+</body>
+</html>

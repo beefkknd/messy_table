@@ -15,6 +15,26 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
   $('#credit').textContent = `Map data ${site.meta.licence || '© OpenStreetMap contributors'}${data.stub ? ' · development stub data' : ''}`;
   if (data.stub) $('#places-note').textContent = 'Stub places (made-up names, not real)';
 
+  // What this site has: the sample journal and cameras only where meta.features asks; traffic only with routes.
+  const { features } = site.meta;
+  const hasTraffic = site.routes.length > 0;
+  const absent = new Set([!features.journal && 'journal', !features.cameras && 'cams', !hasTraffic && 'trafficctl', !hasTraffic && 'bottom'].filter(Boolean));
+  for (const k of absent) {
+    $(`#menu [data-item="${k}"]`)?.remove();
+    root.dataset[k] = 'off';
+  }
+  if (!hasTraffic) {
+    $('.dock-tab.bottom')?.remove();
+    $('.topbar .chip.sim')?.remove();
+    root.dataset.traffic = 'none';
+  }
+  if (!features.journal && !features.cameras) {
+    // nothing left in the folded menu: open it with everything showing
+    $('#menu > h6')?.remove();
+    $('#menu-more-btn')?.remove();
+    $('#menu-more').hidden = false;
+  }
+
   function seg(el, fn) {
     el.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-v]');
@@ -97,7 +117,7 @@ export function createUi({ app, views, mover, traffic, daylight, mapView, labelP
   // (live, places, labels, stats, view, time, traffic, journal, cameras) opens some. H swaps clean and what was open.
   // The radar is not an item: it always sits in the top left corner.
   // The mock-truck journal and the places/labels panel share the right edge, so opening one closes the other.
-  const ITEMS = ['left', 'right', 'bottom', 'viewctl', 'timectl', 'trafficctl', 'journal', 'cams'];
+  const ITEMS = ['left', 'right', 'bottom', 'viewctl', 'timectl', 'trafficctl', 'journal', 'cams'].filter((k) => !absent.has(k));
   const ALIAS = { live: 'left', places: 'right', labels: 'right', stats: 'bottom', sim: 'bottom', view: 'viewctl', time: 'timectl', traffic: 'trafficctl', journal: 'journal', cameras: 'cams', cams: 'cams' };
   const RIVAL = { right: 'journal', journal: 'right' };
   const layoutFns = [];

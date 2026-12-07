@@ -102,3 +102,10 @@ export function rand(seed) {
 export function fmtDistance(m) {
   return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
 }
+
+// The road an exit joins, as signed: the route number from the exit's own name ("I-75 North" gives "I-75") and the
+// joined road's name.
+export function exitRoadName(e, fallback = '') {
+  const route = /^((?:I|US|M)-\d+[A-Z]?)\b/.exec(e.name || '')?.[1];
+  return [route, e.joins_name || fallback].filter(Boolean).join(' · ');
+}
