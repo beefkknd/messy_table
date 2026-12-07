@@ -18,7 +18,7 @@
     font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
   main { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 44px 0 32px; flex: 1; }
   h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.005em; }
-  .lede { margin: 8px 0 28px; max-width: 640px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .lede { margin: 8px 0 14px; max-width: 640px; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .sites { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
   .card { display: flex; flex-direction: column; height: 100%; background: var(--tile); border: 1px solid var(--line); border-radius: 4px;
     color: inherit; text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
@@ -35,6 +35,7 @@
   .card.wait .pic img { filter: grayscale(1) contrast(0.85); opacity: 0.5; }
   .card.wait .go { color: var(--muted); }
   .card.wait .go::after { content: ""; }
+  .disclaimer { margin: 0 0 28px; max-width: 640px; padding: 9px 12px; border-left: 3px solid #d8a02a; background: rgba(216, 160, 42, .1); font-size: 13px; line-height: 1.5; }
   footer { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 14px 0 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.5; }
   .err { color: var(--muted); font-size: 13px; }
 </style>
@@ -48,6 +49,7 @@
 <main>
   <h1>Detroit ports of entry</h1>
   <p class="lede">The three U.S. ports of entry on the Detroit River, each as a 3D model and map built from public map data, with the border wait times published for each crossing.</p>
+  <p class="disclaimer"><b>Disclaimer.</b> Everything on these pages was created from publicly available data. Nothing comes from any government or operator system, and the traffic and the sample truck are simulated.</p>
   <ul class="sites" id="sites"></ul>
 </main>
 <footer>Site layouts from OpenStreetMap (ODbL). Wait times from the public border wait times feed. Traffic on the sites is simulated. Not affiliated with any government agency.</footer>
